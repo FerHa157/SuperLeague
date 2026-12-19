@@ -1,0 +1,17 @@
+SLL SuperLeagueLegends - versão Supabase
+
+O banco já está criado no projeto SuperLeague (Supabase). Este pacote é só o site.
+
+Publicar o site: envie o index.html para qualquer hospedagem de arquivos estáticos
+(InfinityFree/htdocs, Netlify, GitHub Pages, Cloudflare Pages). Não precisa de PHP nem MySQL.
+
+Primeiro uso:
+1) Supabase > Authentication > Users > Add user: crie seu e-mail e senha (marque Auto Confirm).
+2) Avise o Claude o e-mail, ou rode no SQL Editor:
+   insert into public.admins (user_id) select id from auth.users where email = 'SEU_EMAIL';
+3) No site: Entrar > e-mail e senha > aba Ferramentas > Restaurar dados originais (2 cliques)
+   para gravar os 20 times e as 380 partidas no banco.
+4) Supabase > Authentication > Sign In / Providers: desligue "Allow new users to sign up".
+
+Segurança: qualquer pessoa pode LER os dados; só admins listados na tabela admins conseguem salvar.
+A chave usada no site é a publicável (pública por natureza). Nunca coloque a chave secreta no site.
