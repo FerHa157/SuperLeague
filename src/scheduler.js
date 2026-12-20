@@ -1,0 +1,95 @@
+const { ChannelType, PermissionFlagsBits: P } = require('discord.js');
+const db = require('./db');
+const cfg = require('./config');
+const ui = require('./ui');
+const teams = require('./teams');
+const { ts } = require('./util');
+
+async function createCall(guild, club, members, roleId) {
+  const speak = [P.ViewChannel, P.Connect, P.Speak];
+  const overwrites = [
+    { id: guild.id, allow: [P.ViewChannel, P.Connect], deny: [P.Speak] },
+    { id: guild.client.user.id, allow: [P.ViewChannel, P.Connect, P.Speak, P.ManageChannels, P.MuteMembers, P.MoveMembers, P.ManageRoles] },
+  ];
+  if (cfg.staffRole) overwrites.push({ id: cfg.staffRole, allow: speak });
+  if (roleId) overwrites.push({ id: roleId, allow: speak });
+  for (const m of members) overwrites.push({ id: m.discord_id, allow: speak });
+  return guild.channels.create({
+    name: `🏐 ${club.name}`.slice(0, 100),
+    type: ChannelType.GuildVoice,
+    parent: cfg.vcCategory || null,
+    permissionOverwrites: overwrites,
+  });
+}
+
+async function announceStart(client, gt, match) {
+  if (!(await db.claimGametime(gt.match_id))) return; // outro ciclo já pegou
+  const guild = await client.guilds.fetch(cfg.guildId);
+  const home = await db.club(match.home), away = await db.club(match.away);
+  const rows = [];
+  const links = [];
+  const pings = [];
+  for (const club of [home, away]) {
+    const ms = await db.members(club.id);
+    const roleId = await db.clubRoleId(club.id);
+    if (roleId) pings.push(`<@&${roleId}>`);
+    try {
+      const ch = await createCall(guild, club, ms, roleId);
+      rows.push({ match_id: match.id, club_id: club.id, channel_id: ch.id });
+      links.push(`🔊 **${club.name}** → <#${ch.id}>`);
+    } catch (e) {
+      console.warn(`Não consegui criar a call de ${club.name}:`, e.message);
+      links.push(`⚠️ **${club.name}** → não consegui criar a call (confira as permissões do bot)`);
+    }
+  }
+  if (rows.length) await db.insertVcs(rows);
+  const at = Date.parse(gt.at);
+  const lh = ui.logo(home, 'home'), la = ui.logo(away, 'away');
+  const e = ui.embed(0x22c55e).setTitle('🔔 MATCH STARTING SOON!')
+    .setDescription(`## ${home.name}  🆚  ${away.name}`)
+    .addFields(
+      { name: '⏰ Começa', value: `${ts(at, 'R')} • ${ts(at, 'f')}`, inline: true },
+      { name: '🏟️ Rodada', value: `${match.round}`, inline: true },
+      { name: '🎧 Match VCs', value: links.join('\n') },
+      { name: 'Como funciona', value: 'Todos podem entrar e ouvir. Só quem tem o cargo do time fala. O FO libera ou silencia alguém com `/unmute vc` e `/mute vc`.' },
+    );
+  if (lh.url) e.setAuthor({ name: home.name, iconURL: lh.url });
+  if (la.url) e.setThumbnail(la.url);
+  await teams.sendTo(client, cfg.ch.announcements, { content: pings.join(' ') || undefined, embeds: [e], files: ui.files(lh, la) });
+}
+
+async function cleanupOld(client) {
+  const rows = await db.oldVcs(new Date(Date.now() - cfg.vcLifetimeMs).toISOString());
+  if (!rows.length) return;
+  const guild = await client.guilds.fetch(cfg.guildId);
+  for (const r of rows) {
+    try { const ch = await guild.channels.fetch(r.channel_id); await ch.delete('Call da partida expirou'); } catch { /* já apagado */ }
+    await db.deleteVcRow(r.id);
+  }
+}
+
+let busy = false;
+async function tick(client) {
+  if (busy) return;
+  busy = true;
+  try {
+    const due = await db.gametimesDue(new Date(Date.now() + cfg.startSoonMs).toISOString());
+    for (const gt of due) {
+      const match = await db.match(gt.match_id);
+      if (!match || match.status === 'finalizada') { await db.claimGametime(gt.match_id); continue; }
+      await announceStart(client, gt, match);
+    }
+    await cleanupOld(client);
+  } catch (e) {
+    console.error('Erro no agendador:', e.message);
+  } finally {
+    busy = false;
+  }
+}
+
+function start(client) {
+  tick(client);
+  setInterval(() => tick(client), 30e3);
+}
+
+module.exports = { start, tick };

@@ -1,0 +1,101 @@
+const { ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
+const ui = require('../ui');
+const cfg = require('../config');
+const { EPH } = ui;
+
+const PAGES = {
+  inicio: {
+    label: 'Início', emoji: '🏠',
+    title: '🏐 Guia da SLL • SuperLeagueLegends',
+    body: [
+      'Bem-vindo à **SLL**, a liga de Volleyball Legends em **3v3**, com partidas **melhor de 3 sets**.',
+      '',
+      '**Pontuação:** 2×0 = **3 pts** • 2×1 = **2 pts** • 1×2 = **1 pt** • 0×2 = **0 pt**',
+      `**Elenco:** até **${cfg.maxRoster}** integrantes por time. O **FO** (Franchise Owner) é o dono e líder do time.`,
+      '',
+      'Use o menu abaixo para ver os comandos de cada área.',
+    ].join('\n'),
+  },
+  geral: {
+    label: 'Comandos de todos', emoji: '👥',
+    title: '👥 Comandos de todos',
+    body: [
+      '`/painel` — este guia',
+      '`/tabela` — classificação atual',
+      '`/jogos [time]` — próximos jogos marcados',
+      '`/roster [time]` — elenco, campanha e próximo jogo',
+      '`/teamlist` — todos os times e seus FOs',
+      '`/teamstats [time]` — estatísticas e últimos resultados',
+      '`/check demands` — quantos demands você ainda tem',
+      `\`/demand\` — sair do seu time por conta própria (${cfg.demandsPerSeason} por temporada, intervalo de ${cfg.demandIntervalDays} dias)`,
+      '`/ticket` — abrir um ticket com a staff',
+    ].join('\n'),
+  },
+  fo: {
+    label: 'Comandos do FO', emoji: '👑',
+    title: '👑 Comandos do Franchise Owner',
+    body: [
+      '`/offer jogador` — convida alguém por mensagem privada (o jogador aceita ou recusa)',
+      '`/release jogador [motivo]` — tira um jogador do seu time; a saída é postada no canal de release',
+      '`/promote jogador` — define o **Vice** do time • `/demote jogador` — tira o cargo de Vice',
+      '`/mute vc usuario` / `/unmute vc usuario` — controla quem fala na call da sua partida (FO e Vice)',
+      '`/disband` — desfaz o time (com confirmação; o FO fica suspenso por tempo determinado)',
+      '',
+      '*Só o FO usa esses comandos, exceto mute/unmute, que o Vice também usa.*',
+    ].join('\n'),
+  },
+  partidas: {
+    label: 'Partidas', emoji: '📅',
+    title: '📅 Marcar, jogar e enviar resultado',
+    body: [
+      '**1. Marcar:** o FO usa `/gametime time:<adversário> horario:21:30 quando:<hoje/amanhã/em 2 dias>`. O horário é de **Brasília (GMT-3)** e a partida é anunciada no canal de gametimes.',
+      '**2. Jogar:** **5 minutos antes**, o bot abre uma **call para cada time**, só quem tem o cargo do time fala. O FO libera ou silencia alguém com `/unmute vc` e `/mute vc`.',
+      '**3. Resultado:** o FO usa `/submit_results time:<adversário> set1:25-22 set2:25-20`. Escreva **o placar do seu time primeiro**. O `set3` só entra se o jogo estiver 1×1. Opcional: `mvp`, `mvpo` (ofensivo) e `mvpd` (defensivo).',
+      '**4. Falta do adversário:** depois do horário marcado, o FO usa `/ffl time:<adversário>`. A staff confirma e a vitória vale **2×0**.',
+      '',
+      'Se o resultado foi lançado errado, abra um `/ticket` para a staff corrigir.',
+    ].join('\n'),
+  },
+  tickets: {
+    label: 'Tickets', emoji: '🎫',
+    title: '🎫 Tickets',
+    body: [
+      '`/ticket` abre um canal privado com a staff. Assuntos:',
+      '• 📝 **Inscrição de time** — nome, logo, FO e jogadores',
+      '• 🎨 **Logo / dados do time** — a troca de logo é feita pela staff',
+      '• 🛠️ **Suporte / denúncia**',
+      '• ❓ **Outros assuntos**',
+      '',
+      '`/fechar` (ou o botão 🔒) fecha o ticket. Você pode ter **um ticket aberto por vez**.',
+    ].join('\n'),
+  },
+  staff: {
+    label: 'Staff', emoji: '🛡️',
+    title: '🛡️ Comandos da League Staff',
+    body: [
+      '**Times:** `/staff_setfo` • `/staff_setvice` • `/staff_setrole` (vincula o cargo do time) • `/staff_sign` • `/staff_unsign`',
+      '**Punições:** `/staff_suspend usuario dias motivo` • `/staff_unsuspend` • `/staff_demand ver|resetar`',
+      '**Partidas:** `/staff_gametime` • `/staff_submit` (publica resultado) • `/staff_clearresult` (apaga um resultado errado)',
+      '**Tickets:** `/staff_ticketpanel` (posta o botão de abrir ticket)',
+      '**FFL:** a staff confirma ou recusa pelos botões no canal da staff.',
+    ].join('\n'),
+  },
+};
+
+const menu = (current) => new ActionRowBuilder().addComponents(
+  new StringSelectMenuBuilder().setCustomId('painel:pg').setPlaceholder('Escolha uma área')
+    .addOptions(Object.entries(PAGES).map(([value, p]) => ({ label: p.label, value, emoji: p.emoji, default: value === current }))),
+);
+
+const page = (key) => ({ embeds: [ui.embed().setTitle(PAGES[key].title).setDescription(PAGES[key].body)], components: [menu(key)] });
+
+async function painel(i) {
+  const publico = i.options.getBoolean('publico') && ui.isStaff(i);
+  return i.reply({ ...page('inicio'), ...(publico ? {} : { flags: EPH }) });
+}
+async function painelSelect(i) {
+  const key = PAGES[i.values[0]] ? i.values[0] : 'inicio';
+  return i.update(page(key));
+}
+
+module.exports = { painel, painelSelect };
