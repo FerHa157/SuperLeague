@@ -7,7 +7,7 @@
     "start": "node src/index.js",
     "deploy": "node src/deploy.js"
   },
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=22.0.0" },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
     "discord.js": "^14.21.0",
