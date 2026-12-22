@@ -24,6 +24,8 @@ defs.push(base('teamlist', 'Listar os times da SLL'));
 defs.push(team(base('teamstats', 'Estatísticas de um time'), 'time', 'Time (vazio = o seu)', false));
 defs.push(base('tabela', 'Classificação atual da SLL'));
 defs.push(team(base('jogos', 'Próximos jogos marcados'), 'time', 'Filtrar por time', false));
+defs.push(user(base('perfil', 'Ver o perfil de um jogador'), 'jogador', 'Jogador (vazio = você)', false));
+defs.push(team(base('transferencias', 'Histórico de transferências'), 'time', 'Filtrar por time', false));
 defs.push(base('check', 'Consultas').addSubcommand((s) => s.setName('demands').setDescription('Ver seu demand disponível e o próximo horário de uso')));
 defs.push(base('demand', 'Sair voluntariamente do seu time (2 usos por temporada)'));
 defs.push(base('ticket', 'Abrir um ticket privado com a staff'));
@@ -78,6 +80,9 @@ defs.push(rodada(quando(str(team(team(base('staff_gametime', 'Staff: marcar a pa
 defs.push(rodada(team(team(base('staff_clearresult', 'Staff: apagar um resultado lançado errado'), 'time1', 'Time 1'), 'time2', 'Time 2')));
 defs.push(user(base('staff_demand', 'Staff: ver ou resetar o demand de um jogador')
   .addStringOption((x) => x.setName('acao').setDescription('O que fazer').setRequired(true).addChoices({ name: 'Ver', value: 'ver' }, { name: 'Resetar', value: 'resetar' })), 'usuario', 'Jogador'));
+defs.push(base('staff_setup', 'Staff: cria sozinho os cargos e canais de todos os times')
+  .addBooleanOption((x) => x.setName('canais').setDescription('Criar também os canais privados dos times (padrão: sim)')));
+defs.push(base('staff_sync', 'Staff: confere os cargos de todo mundo e atualiza os elencos do site'));
 defs.push(base('staff_ticketpanel', 'Staff: postar o painel para abrir tickets neste canal'));
 
 module.exports = defs.map((d) => d.toJSON());

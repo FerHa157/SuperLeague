@@ -145,6 +145,33 @@ async function logTransfer(row) {
   return un(await sb.from('transfers').insert(row).select('id').single()).id;
 }
 
+// ---------- configurações do bot ----------
+async function getSetting(key) {
+  const r = un(await sb.from('bot_settings').select('value').eq('key', key).maybeSingle());
+  return r ? r.value : null;
+}
+const setSetting = async (key, value) =>
+  un(await sb.from('bot_settings').upsert({ key, value: String(value), updated_at: new Date().toISOString() }, { onConflict: 'key' }));
+
+// ---------- histórico de transferências / perfil ----------
+async function recentTransfers(clubId, limit = 10) {
+  let q = sb.from('transfers').select('*').order('created_at', { ascending: false }).limit(limit);
+  if (clubId) q = q.eq('club_id', clubId);
+  return un(await q);
+}
+const transfersOfUser = async (uid, limit = 5) =>
+  un(await sb.from('transfers').select('*').eq('discord_id', uid).order('created_at', { ascending: false }).limit(limit));
+async function mvpCounts(uid) {
+  const rows = un(await sb.from('match_mvps').select('overall,offensive,defensive').or(`overall.eq.${uid},offensive.eq.${uid},defensive.eq.${uid}`));
+  return {
+    overall: rows.filter((r) => r.overall === uid).length,
+    offensive: rows.filter((r) => r.offensive === uid).length,
+    defensive: rows.filter((r) => r.defensive === uid).length,
+  };
+}
+const allMembers = async () => un(await sb.from('team_members').select('*'));
+const allClubsFull = async () => un(await sb.from('clubs').select('id,name,sym,hue,pos').order('pos'));
+
 // ---------- suspensões ----------
 async function activeSuspension(uid) {
   const r = un(
@@ -175,6 +202,7 @@ module.exports = {
   demandsSince, insertDemand, deleteDemands,
   createForfeit, forfeit, pendingForfeit, setForfeitStatus, confirmedForfeitsSince,
   upsertMvps, deleteMvps, logTransfer,
+  getSetting, setSetting, recentTransfers, transfersOfUser, mvpCounts, allMembers, allClubsFull,
   activeSuspension, addSuspension, liftSuspensions,
   createTicket, openTicketByUser, ticketByChannel, closeTicket,
 };

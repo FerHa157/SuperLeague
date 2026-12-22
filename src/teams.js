@@ -2,6 +2,7 @@ const db = require('./db');
 const cfg = require('./config');
 const { bar } = require('./util');
 const ui = require('./ui');
+const roles = require('./roles');
 
 const ORDER = { fo: 0, vice: 1, player: 2 };
 
@@ -15,23 +16,22 @@ async function syncClub(clubId) {
   return ms;
 }
 
+/** Compatível com o código antigo: add=true aplica todos os cargos, false tira todos. */
 async function roleToggle(guild, clubId, userId, add) {
-  const roleId = await db.clubRoleId(clubId);
-  if (!roleId) return 'sem-cargo';
-  try {
-    const m = await guild.members.fetch(userId);
-    if (add) await m.roles.add(roleId, 'SLL bot');
-    else await m.roles.remove(roleId, 'SLL bot');
-    return 'ok';
-  } catch (e) {
-    console.warn('Não consegui mexer no cargo:', e.message);
-    return 'erro';
-  }
+  if (!add) return roles.strip(guild, userId, clubId);
+  const row = await db.memberByUser(userId);
+  return row ? roles.apply(guild, row) : 'erro';
+}
+
+/** Depois de mudar a função (FO/Vice/jogador) no banco, acerta os cargos do Discord. */
+async function refreshRoles(guild, userId) {
+  const row = await db.memberByUser(userId);
+  return row ? roles.apply(guild, row) : 'erro';
 }
 
 async function addMember(guild, clubId, userId, name, role, byId, kind = 'signed') {
   await db.insertMember({ discord_id: userId, club_id: clubId, role, name });
-  const roleStatus = await roleToggle(guild, clubId, userId, true);
+  const roleStatus = await refreshRoles(guild, userId);
   await syncClub(clubId);
   const tid = await db.logTransfer({ kind, discord_id: userId, name, club_id: clubId, by_id: byId });
   return { tid, roleStatus };
@@ -94,4 +94,24 @@ async function postTransfer(client, { kind, club, userId, byId, tid, note }) {
   return sendTo(client, k.channel(), { embeds: [e], files: ui.files(lg) });
 }
 
-module.exports = { syncClub, roleToggle, addMember, removeMember, sendTo, postTransfer };
+/** Boas-vindas no canal privado do time (se ele existir). */
+async function welcome(client, club, userId, role = 'player') {
+  try {
+    const guild = await client.guilds.fetch(cfg.guildId);
+    const ch = await roles.teamChannel(guild, club, { create: false });
+    if (!ch) return;
+    const ms = await db.members(club.id);
+    const order = { fo: 0, vice: 1, player: 2 };
+    ms.sort((a, b) => order[a.role] - order[b.role]);
+    const lines = ms.map((m) => `${m.role === 'fo' ? '👑' : m.role === 'vice' ? '⭐' : '🏐'} <@${m.discord_id}>`);
+    const e = ui.embed(ui.teamColor(club)).setTitle(`👋 Bem-vindo ao ${club.name}!`)
+      .setDescription(`<@${userId}> ${role === 'fo' ? 'assumiu como **Franchise Owner**' : role === 'vice' ? 'é o novo **Vice**' : 'entrou no elenco'}.`)
+      .addFields({ name: `👥 Elenco ${bar(ms.length, cfg.maxRoster)} ${ms.length}/${cfg.maxRoster}`, value: lines.join('\n') })
+      .addFields({ name: 'Dicas', value: 'Use `/painel` para ver os comandos e `/jogos` para ver os próximos jogos. O FO marca as partidas com `/gametime`.' });
+    await ch.send({ content: `<@${userId}>`, embeds: [e] });
+  } catch (e) {
+    console.warn('Não consegui postar as boas-vindas:', e.message);
+  }
+}
+
+module.exports = { refreshRoles, welcome, syncClub, roleToggle, addMember, removeMember, sendTo, postTransfer };

@@ -4,6 +4,7 @@ const cfg = require('./config');
 const ui = require('./ui');
 const teams = require('./teams');
 const { ts } = require('./util');
+const roles = require('./roles');
 
 async function createCall(guild, club, members, roleId) {
   const speak = [P.ViewChannel, P.Connect, P.Speak];
@@ -37,6 +38,10 @@ async function announceStart(client, gt, match) {
       const ch = await createCall(guild, club, ms, roleId);
       rows.push({ match_id: match.id, club_id: club.id, channel_id: ch.id });
       links.push(`🔊 **${club.name}** → <#${ch.id}>`);
+      try {
+        const tc = await roles.teamChannel(guild, club, { create: false });
+        if (tc) await tc.send({ content: roleId ? `<@&${roleId}>` : undefined, embeds: [ui.embed(0x22c55e).setTitle('🔔 Sua partida vai começar!').setDescription(`A call do time já está aberta: <#${ch.id}>\nBoa sorte! 🏐`)] });
+      } catch { /* sem canal do time */ }
     } catch (e) {
       console.warn(`Não consegui criar a call de ${club.name}:`, e.message);
       links.push(`⚠️ **${club.name}** → não consegui criar a call (confira as permissões do bot)`);

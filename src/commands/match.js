@@ -3,6 +3,7 @@ const db = require('../db');
 const cfg = require('../config');
 const ui = require('../ui');
 const teams = require('../teams');
+const roles = require('../roles');
 const { EPH } = ui;
 const { atBRT, toLocalISO, parseHorario, WHEN, WHEN_LABEL, ts, validateSets, tablePoints, weekStartBRT } = require('../util');
 
@@ -57,6 +58,18 @@ async function scheduleMatch(client, { match, ms, byId }) {
     new ButtonBuilder().setCustomId(`gt:del:${match.id}`).setLabel('Delete gametime').setEmoji('🗑️').setStyle(ButtonStyle.Danger),
   );
   await teams.sendTo(client, cfg.ch.gametimes, { embeds: [e], files: ui.files(lh, la), components: [row] });
+  // aviso nos canais privados dos dois times (se existirem)
+  for (const [club, opp, fo] of [[home, away, foH], [away, home, foA]]) {
+    try {
+      const ch = await roles.teamChannel(guild, club, { create: false });
+      if (!ch) continue;
+      const roleId = await db.clubRoleId(club.id);
+      const n = ui.embed(ui.teamColor(club)).setTitle(old ? '🔄 Jogo remarcado' : '📅 Jogo marcado')
+        .setDescription(`**${club.name}** 🆚 **${opp.name}** • Rodada ${match.round}\n${ts(ms, 'F')} (${ts(ms, 'R')})`)
+        .addFields({ name: 'Lembrete', value: 'A call do time abre 5 minutos antes. Estejam no servidor com antecedência.' });
+      await ch.send({ content: roleId ? `<@&${roleId}>` : undefined, embeds: [n] });
+    } catch (e2) { console.warn('Aviso no canal do time falhou:', e2.message); }
+  }
   return { home, away };
 }
 

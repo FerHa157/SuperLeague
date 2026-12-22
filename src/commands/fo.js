@@ -89,7 +89,9 @@ async function offerButton(i, id, answer) {
   const { tid, roleStatus } = await teams.addMember(guild, club.id, off.to_id, ui.dispName(i.user), 'player', off.from_id, 'signed');
   await teams.postTransfer(client, { kind: 'signed', club, userId: off.to_id, byId: off.from_id, tid });
   try { (await client.users.fetch(off.from_id)).send({ embeds: [ui.embed(0x22c55e).setDescription(`✅ <@${off.to_id}> aceitou o convite e entrou no **${club.name}**!`)] }); } catch { /* DM fechada */ }
-  const extra = roleStatus === 'ok' ? ' O cargo do time foi entregue.' : roleStatus === 'sem-cargo' ? ' (A staff ainda vai vincular o cargo do time.)' : ' (Não consegui entregar o cargo; avise a staff.)';
+  const extra = roleStatus === 'ok' ? ' O cargo do time já foi entregue no servidor.' : ' (Não consegui entregar o cargo agora; a staff foi avisada.)';
+  if (roleStatus !== 'ok') await teams.sendTo(client, cfg.ch.staff, { embeds: [ui.embed(0xf97316).setDescription(`⚠️ Não consegui dar o cargo do **${club.name}** a <@${off.to_id}>. Confira se o cargo do bot está acima dos cargos dos times e use \`/staff_sync\`.`)] });
+  await teams.welcome(client, club, off.to_id, 'player');
   return done(`✅ Você agora joga pelo **${club.name}**!${extra}`);
 }
 
@@ -164,7 +166,10 @@ async function promote(i) {
   if (old) await db.setMemberRole(old.discord_id, 'player');
   await db.setMemberRole(target.id, 'vice');
   await teams.syncClub(me.club_id);
-  return i.editReply(ui.good(`<@${target.id}> agora é o **Vice** do time.${old ? ` <@${old.discord_id}> voltou a ser jogador.` : ''}`));
+  const guild = await i.client.guilds.fetch(cfg.guildId);
+  if (old) await teams.refreshRoles(guild, old.discord_id);
+  await teams.refreshRoles(guild, target.id);
+  return i.editReply(ui.good(`<@${target.id}> agora é o **Vice** do time e recebeu o cargo de Vice.${old ? ` <@${old.discord_id}> voltou a ser jogador.` : ''}`));
 }
 
 async function demote(i) {
@@ -175,7 +180,8 @@ async function demote(i) {
   if (!tm || tm.club_id !== me.club_id || tm.role !== 'vice') return i.editReply(ui.fail('Essa pessoa não é o Vice do seu time.'));
   await db.setMemberRole(target.id, 'player');
   await teams.syncClub(me.club_id);
-  return i.editReply(ui.good(`<@${target.id}> voltou a ser jogador.`));
+  await teams.refreshRoles(await i.client.guilds.fetch(cfg.guildId), target.id);
+  return i.editReply(ui.good(`<@${target.id}> voltou a ser jogador e o cargo de Vice foi retirado.`));
 }
 
 // ------------------------------------------------------------ DISBAND

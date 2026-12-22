@@ -1,4 +1,4 @@
-const { Client, GatewayIntentBits, Events, MessageFlags } = require('discord.js');
+const { Client, GatewayIntentBits, Events, MessageFlags, ActivityType } = require('discord.js');
 const cfg = require('./config');
 const db = require('./db');
 const ui = require('./ui');
@@ -19,6 +19,8 @@ const slash = {
   teamstats: general.teamstats,
   tabela: general.tabela,
   jogos: general.jogos,
+  perfil: general.perfil,
+  transferencias: general.transferencias,
   demand: fo.demand,
   ticket: tickets.open,
   fechar: async (i) => { await i.deferReply({ flags: MessageFlags.Ephemeral }); return tickets.closeTicket(i, false); },
@@ -41,6 +43,8 @@ const slash = {
   staff_submit: staff.staffSubmit,
   staff_clearresult: staff.clearResult,
   staff_demand: staff.staffDemand,
+  staff_setup: staff.setup,
+  staff_sync: staff.sync,
   staff_ticketpanel: staff.ticketPanel,
 };
 
@@ -94,6 +98,7 @@ client.on(Events.InteractionCreate, async (i) => {
 
 client.once(Events.ClientReady, (c) => {
   console.log(`Bot online como ${c.user.tag}`);
+  c.user.setPresence({ activities: [{ name: 'a SLL • /painel', type: ActivityType.Watching }], status: 'online' });
   scheduler.start(client);
 });
 

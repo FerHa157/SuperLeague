@@ -133,4 +133,43 @@ async function jogos(i) {
   return i.editReply({ embeds: [e] });
 }
 
-module.exports = { roster, teamlist, teamstats, tabela, jogos, sortTable };
+async function perfil(i) {
+  await i.deferReply();
+  const user = i.options.getUser('jogador') || i.user;
+  const row = await db.memberByUser(user.id);
+  const club = row ? await db.club(row.club_id) : null;
+  const [mvp, hist, susp, dem] = await Promise.all([db.mvpCounts(user.id), db.transfersOfUser(user.id, 4), db.activeSuspension(user.id), require('./fo').demandStatus(user.id)]);
+  const names = new Map((await db.clubsLite()).map((c) => [c.id, c.name]));
+  const lg = ui.logo(club, 'logo');
+  const e = ui.embed(club ? ui.teamColor(club) : undefined).setTitle(`👤 ${ui.dispName(user)}`).setThumbnail(user.displayAvatarURL({ size: 256 }));
+  const funcao = row ? (row.role === 'fo' ? '👑 Franchise Owner' : row.role === 'vice' ? '⭐ Vice' : '🏐 Jogador') : '—';
+  e.addFields(
+    { name: 'Time', value: club ? `${club.sym || ''} **${club.name}**` : 'Sem time', inline: true },
+    { name: 'Função', value: funcao, inline: true },
+    { name: 'No time desde', value: row ? ts(Date.parse(row.joined_at), 'D') : '—', inline: true },
+    { name: '🏆 MVPs', value: `Geral **${mvp.overall}** • Ofensivo **${mvp.offensive}** • Defensivo **${mvp.defensive}**` },
+    { name: '📤 Demands', value: `${dem.used}/${cfg.demandsPerSeason} usados na temporada`, inline: true },
+  );
+  if (susp) e.addFields({ name: '⛔ Suspensão', value: `Até ${ts(Date.parse(susp.until), 'D')}${susp.reason ? ` • ${susp.reason}` : ''}`, inline: true });
+  if (hist.length) {
+    const tt = { signed: '✍️ Assinou', released: '🚪 Liberado', demand: '📤 Demand', disband: '💥 Disband' };
+    e.addFields({ name: '🧾 Últimas transferências', value: hist.map((h) => `${tt[h.kind] || h.kind} • ${names.get(h.club_id) || h.club_id} • ${ts(Date.parse(h.created_at), 'd')}`).join('\n') });
+  }
+  if (lg.url) e.setAuthor({ name: club.name, iconURL: lg.url });
+  return i.editReply({ embeds: [e], files: ui.files(lg) });
+}
+
+async function transferencias(i) {
+  await i.deferReply();
+  const arg = i.options.getString('time');
+  const club = arg ? await db.resolveClub(arg) : null;
+  if (arg && !club) return i.editReply(ui.fail('Não encontrei esse time.'));
+  const list = await db.recentTransfers(club ? club.id : null, 12);
+  const names = new Map((await db.clubsLite()).map((c) => [c.id, c.name]));
+  const tt = { signed: '✍️ **Assinou**', released: '🚪 **Liberado**', demand: '📤 **Demand**', disband: '💥 **Disband**' };
+  const e = ui.embed().setTitle(club ? `🧾 Transferências • ${club.name}` : '🧾 Últimas transferências • SLL')
+    .setDescription(list.length ? list.map((h) => `\`#${h.id}\` ${tt[h.kind] || h.kind} • <@${h.discord_id}> • ${names.get(h.club_id) || h.club_id} • ${ts(Date.parse(h.created_at), 'R')}`).join('\n') : 'Nenhuma transferência registrada ainda.');
+  return i.editReply({ embeds: [e] });
+}
+
+module.exports = { perfil, transferencias, roster, teamlist, teamstats, tabela, jogos, sortTable };

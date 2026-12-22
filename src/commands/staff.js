@@ -1,20 +1,38 @@
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle, ApplicationCommandOptionType: T } = require('discord.js');
 const db = require('../db');
 const cfg = require('../config');
 const ui = require('../ui');
 const teams = require('../teams');
 const match = require('./match');
 const fo = require('./fo');
+const roles = require('../roles');
 const { EPH } = ui;
 const { atBRT, parseHorario, WHEN, WHEN_LABEL, ts, validateSets } = require('../util');
 
 const DAY = 24 * 3600e3;
 
-/** Envolve um comando de staff: responde "ephemeral" e barra quem não é da staff. */
+const fmtOpt = (o) => {
+  const v = o.type === T.User ? `<@${o.value}>` : o.type === T.Role ? `<@&${o.value}>` : String(o.value);
+  return `**${o.name}:** ${v}`;
+};
+
+/** Registra no canal da staff quem usou um comando de staff (só se deu certo). */
+async function audit(i, ok) {
+  if (!ok || i.commandName === 'staff_ticketpanel') return;
+  const opts = (i.options.data || []).map(fmtOpt).join('\n');
+  await teams.sendTo(i.client, cfg.ch.staff, { embeds: [ui.embed(0x64748b).setTitle(`🛡️ /${i.commandName}`).setDescription(`Usado por <@${i.user.id}>${opts ? `\n${opts}` : ''}`)] });
+}
+
+/** Envolve um comando de staff: responde "ephemeral", barra quem não é da staff e registra o uso. */
 const staffOnly = (fn) => async (i) => {
   await i.deferReply({ flags: EPH });
   if (!ui.isStaff(i)) return i.editReply(ui.fail('Este comando é só para a **League Staff**.'));
-  return fn(i);
+  let last = null;
+  const orig = i.editReply.bind(i);
+  i.editReply = (p) => { last = p; return orig(p); };
+  const r = await fn(i);
+  await audit(i, last?.embeds?.[0]?.data?.color !== 0xef4444).catch(() => {});
+  return r;
 };
 
 async function needClub(i, optName) {
@@ -33,13 +51,14 @@ const setFO = staffOnly(async (i) => {
   if (cur && cur.club_id !== club.id) return i.editReply(ui.fail(`<@${target.id}> já está em outro time. Use \`/staff_unsign\` antes.`));
   const ms = await db.members(club.id);
   const oldFO = ms.find((m) => m.role === 'fo' && m.discord_id !== target.id);
+  if (!cur && ms.length >= cfg.maxRoster) return i.editReply(ui.fail(`O elenco está cheio (${ms.length}/${cfg.maxRoster}).`));
   if (oldFO) await db.setMemberRole(oldFO.discord_id, 'player');
-  if (cur) { await db.setMemberRole(target.id, 'fo'); await teams.syncClub(club.id); }
-  else {
-    if (ms.length >= cfg.maxRoster) return i.editReply(ui.fail(`O elenco está cheio (${ms.length}/${cfg.maxRoster}).`));
-    await teams.addMember(guild, club.id, target.id, ui.dispName(i.options.getMember('usuario') || target), 'fo', i.user.id, 'signed');
-  }
-  return i.editReply(ui.good(`<@${target.id}> é o **Franchise Owner** do **${club.name}**.${oldFO ? ` <@${oldFO.discord_id}> voltou a ser jogador.` : ''}`));
+  let status;
+  if (cur) { await db.setMemberRole(target.id, 'fo'); await teams.syncClub(club.id); status = await teams.refreshRoles(guild, target.id); }
+  else { status = (await teams.addMember(guild, club.id, target.id, ui.dispName(i.options.getMember('usuario') || target), 'fo', i.user.id, 'signed')).roleStatus; }
+  if (oldFO) await teams.refreshRoles(guild, oldFO.discord_id);
+  await teams.welcome(i.client, club, target.id, 'fo');
+  return i.editReply(ui.good(`<@${target.id}> é o **Franchise Owner** do **${club.name}** e recebeu os cargos do time e de FO.${oldFO ? ` <@${oldFO.discord_id}> voltou a ser jogador.` : ''}${status === 'ok' ? '' : '\n⚠️ Não consegui dar todos os cargos: confira se o cargo do bot está acima dos outros.'}`));
 });
 
 const setVice = staffOnly(async (i) => {
@@ -51,13 +70,14 @@ const setVice = staffOnly(async (i) => {
   if (cur && cur.role === 'fo') return i.editReply(ui.fail('Essa pessoa é o FO do time.'));
   const ms = await db.members(club.id);
   const old = ms.find((m) => m.role === 'vice' && m.discord_id !== target.id);
+  if (!cur && ms.length >= cfg.maxRoster) return i.editReply(ui.fail(`O elenco está cheio (${ms.length}/${cfg.maxRoster}).`));
   if (old) await db.setMemberRole(old.discord_id, 'player');
-  if (cur) { await db.setMemberRole(target.id, 'vice'); await teams.syncClub(club.id); }
-  else {
-    if (ms.length >= cfg.maxRoster) return i.editReply(ui.fail(`O elenco está cheio (${ms.length}/${cfg.maxRoster}).`));
-    await teams.addMember(guild, club.id, target.id, ui.dispName(i.options.getMember('usuario') || target), 'vice', i.user.id, 'signed');
-  }
-  return i.editReply(ui.good(`<@${target.id}> é o **Vice** do **${club.name}**.`));
+  let status;
+  if (cur) { await db.setMemberRole(target.id, 'vice'); await teams.syncClub(club.id); status = await teams.refreshRoles(guild, target.id); }
+  else { status = (await teams.addMember(guild, club.id, target.id, ui.dispName(i.options.getMember('usuario') || target), 'vice', i.user.id, 'signed')).roleStatus; }
+  if (old) await teams.refreshRoles(guild, old.discord_id);
+  await teams.welcome(i.client, club, target.id, 'vice');
+  return i.editReply(ui.good(`<@${target.id}> é o **Vice** do **${club.name}** e recebeu os cargos do time e de Vice.${status === 'ok' ? '' : '\n⚠️ Não consegui dar todos os cargos: confira se o cargo do bot está acima dos outros.'}`));
 });
 
 const setRole = staffOnly(async (i) => {
@@ -83,7 +103,8 @@ const sign = staffOnly(async (i) => {
   if (ms.length >= cfg.maxRoster) return i.editReply(ui.fail(`O elenco está cheio (${ms.length}/${cfg.maxRoster}).`));
   const guild = await i.client.guilds.fetch(cfg.guildId);
   const { roleStatus } = await teams.addMember(guild, club.id, target.id, ui.dispName(i.options.getMember('usuario') || target), 'player', i.user.id, 'signed');
-  return i.editReply(ui.good(`<@${target.id}> foi registrado no **${club.name}** (sem anúncio).${roleStatus === 'sem-cargo' ? ' O time ainda não tem cargo vinculado.' : ''}`));
+  await teams.welcome(i.client, club, target.id, 'player');
+  return i.editReply(ui.good(`<@${target.id}> foi registrado no **${club.name}** (sem anúncio) e recebeu o cargo do time.${roleStatus === 'ok' ? '' : '\n⚠️ Não consegui dar o cargo: confira se o cargo do bot está acima dos cargos dos times.'}`));
 });
 
 const unsign = staffOnly(async (i) => {
@@ -177,4 +198,45 @@ const ticketPanel = staffOnly(async (i) => {
   return i.editReply(ui.good('Painel de tickets postado neste canal.'));
 });
 
-module.exports = { setFO, setVice, setRole, sign, unsign, suspend, unsuspend, staffGametime, staffSubmit, clearResult, staffDemand, ticketPanel };
+const setup = staffOnly(async (i) => {
+  const withChannels = i.options.getBoolean('canais') !== false;
+  const guild = await i.client.guilds.fetch(cfg.guildId);
+  await i.editReply(ui.info('⏳ Preparando os cargos e canais dos times... isso pode levar um minuto.'));
+  const clubs = await db.allClubsFull();
+  let created = 0, channels = 0, failed = [];
+  const fo = await roles.ensureSingleton(guild, roles.FO_ROLE);
+  const vice = await roles.ensureSingleton(guild, roles.VICE_ROLE);
+  for (const c of clubs) {
+    try {
+      const had = await db.clubRoleId(c.id);
+      await roles.ensureClubRole(guild, c);
+      if (!had) created++;
+      if (withChannels) {
+        const hadCh = await db.getSetting(`chan:${c.id}`);
+        await roles.teamChannel(guild, c, { create: true });
+        if (!hadCh) channels++;
+      }
+    } catch (e) { failed.push(`${c.name}: ${e.message}`); }
+  }
+  const e = ui.embed(failed.length ? 0xf97316 : 0x22c55e).setTitle('⚙️ Configuração concluída')
+    .addFields(
+      { name: 'Times', value: `${clubs.length}`, inline: true },
+      { name: 'Cargos de time criados/vinculados', value: `${created}`, inline: true },
+      { name: 'Canais de time criados', value: withChannels ? `${channels}` : 'pulado', inline: true },
+      { name: 'Cargos de liderança', value: `<@&${fo.id}> • <@&${vice.id}>` },
+    );
+  if (failed.length) e.addFields({ name: '⚠️ Falhas', value: failed.slice(0, 5).join('\n').slice(0, 1000) + '\nConfira se o bot tem **Gerenciar cargos** e **Gerenciar canais**.' });
+  return i.editReply({ embeds: [e] });
+});
+
+const sync = staffOnly(async (i) => {
+  const guild = await i.client.guilds.fetch(cfg.guildId);
+  await i.editReply(ui.info('⏳ Sincronizando cargos e elencos...'));
+  const ms = await db.allMembers();
+  let ok = 0, bad = 0;
+  for (const m of ms) { (await roles.apply(guild, m)) === 'ok' ? ok++ : bad++; }
+  for (const c of await db.allClubsFull()) await teams.syncClub(c.id);
+  return i.editReply(ui.good(`Sincronizado: **${ok}** pessoa(s) com os cargos certos${bad ? `, **${bad}** com erro (saíram do servidor ou o bot está sem permissão)` : ''}. Os elencos do site foram atualizados.`));
+});
+
+module.exports = { setup, sync, setFO, setVice, setRole, sign, unsign, suspend, unsuspend, staffGametime, staffSubmit, clearResult, staffDemand, ticketPanel };

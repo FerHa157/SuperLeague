@@ -1,4 +1,4 @@
-# Bot do Discord da SLL (versão 2)
+# Bot do Discord da SLL (versão 2.1)
 
 ## Como atualizar (você já tem o bot rodando)
 1. Feche o bot atual (na janela preta, `Ctrl+C`).
@@ -10,12 +10,21 @@
 O `.env` continua igual. Duas linhas novas são opcionais:
 - `TICKET_CATEGORY_ID`: ID da categoria onde os tickets serão criados (sem ela, o canal fica fora de categoria).
 
-O banco do Supabase já foi atualizado (tabelas `transfers`, `suspensions` e `tickets`).
+O banco do Supabase já foi atualizado (tabelas `transfers`, `suspensions`, `tickets` e `bot_settings`).
 
 ## Comandos
-**Todos:** /painel, /tabela, /jogos, /roster, /teamlist, /teamstats, /check demands, /demand, /ticket, /fechar
+**Todos:** /painel, /tabela, /jogos, /roster, /teamlist, /teamstats, /perfil, /transferencias, /check demands, /demand, /ticket, /fechar
 **FO:** /offer, /release, /gametime, /submit_results, /ffl, /promote, /demote, /mute vc, /unmute vc, /disband
-**Staff:** /staff_setfo, /staff_setvice, /staff_setrole, /staff_sign, /staff_unsign, /staff_suspend, /staff_unsuspend, /staff_gametime, /staff_submit, /staff_clearresult, /staff_demand, /staff_ticketpanel
+**Staff:** /staff_setfo, /staff_setvice, /staff_setrole, /staff_sign, /staff_unsign, /staff_suspend, /staff_unsuspend, /staff_gametime, /staff_submit, /staff_clearresult, /staff_demand, /staff_setup, /staff_sync, /staff_ticketpanel
+
+## Automação de cargos e canais (novo)
+- Quem aceita um `/offer` entra no time e **ganha o cargo do time na hora**. Se o cargo ainda não existir, o bot cria (com a cor do time).
+- `/staff_setfo` dá o cargo do time **e** o cargo **Franchise Owner (FO)**; `/promote` dá **Vice FO**. Ao sair, liberar, demand, disband ou unsign, os cargos são retirados sozinhos.
+- `/staff_setup` cria de uma vez os cargos de todos os times, os cargos de FO e Vice e **um canal privado por time** (categoria "🏐 TIMES SLL"). Rode uma vez no começo.
+- `/staff_sync` confere os cargos de todo mundo e atualiza os elencos do site (use se alguém tiver o cargo errado).
+- Os canais dos times recebem boas-vindas, aviso de jogo marcado e aviso "sua partida vai começar".
+- Cada comando de staff usado com sucesso é registrado no canal da staff.
+- O cargo do bot precisa ficar **acima** dos cargos dos times e dos cargos de FO/Vice. Cargos criados pelo próprio bot já nascem abaixo dele.
 
 ## /gametime
 `/gametime time:<adversário> horario:21:30 quando:<Hoje | Amanhã | Em 2 dias>`
