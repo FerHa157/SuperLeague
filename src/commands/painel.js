@@ -21,7 +21,7 @@ const PAGES = {
     title: '👥 Comandos de todos',
     body: [
       '`/painel` — este guia',
-      '`/tabela` — classificação atual',
+      '`/tabela` — classificação atual\n`/lbtop` — ranking LB (partidas que não valem para a liga)',
       '`/jogos [time]` — próximos jogos marcados',
       '`/roster [time]` — elenco, campanha e próximo jogo',
       '`/teamlist` — todos os times e seus FOs',
@@ -57,6 +57,19 @@ const PAGES = {
       'Se o resultado foi lançado errado, abra um `/ticket` para a staff corrigir.',
     ].join('\n'),
   },
+  lb: {
+    label: 'LB (ranking)', emoji: '🏆',
+    title: '🏆 Partidas LB (Leaderboard)',
+    body: [
+      'Partidas **oficiais que não valem para a liga**: contam só para o **ranking LB** dos times.',
+      '',
+      '**1. Marcar:** o FO usa `/lb time:<adversário> horario:21:30 quando:<hoje/amanhã/em 2 dias>`. Funciona como o `/gametime`: 5 minutos antes o bot abre as calls, na categoria **LB Rankings**.',
+      '**2. Resultado:** o FO usa `/lbresults time:<adversário> set1:25-22 set2:25-20 print1:<imagem>`. O **print de pelo menos um set é obrigatório** (até 3 prints). `set3` só se estiver 1×1. Opcional: `mvp`, `mvpo` e `mvpd`.',
+      '**3. Ranking:** `/lbtop` mostra o top dos times. Pontos: 2×0 = 3 • 2×1 = 2 • 1×2 = 1 • 0×2 = 0.',
+      '',
+      'Resultado lançado errado? Abra um `/ticket` para a staff apagar com `/staff_lbclear`.',
+    ].join('\n'),
+  },
   tickets: {
     label: 'Tickets', emoji: '🎫',
     title: '🎫 Tickets',
@@ -78,6 +91,7 @@ const PAGES = {
       '**Times:** `/staff_setfo` (dá o cargo do time **e** de FO) • `/staff_setvice` • `/staff_setrole` (vincula o cargo do time) • `/staff_sign` • `/staff_unsign`',
       '**Punições:** `/staff_suspend usuario dias motivo` • `/staff_unsuspend` • `/staff_demand ver|resetar`',
       '**Partidas:** `/staff_gametime` • `/staff_submit` (publica resultado) • `/staff_clearresult` (apaga um resultado errado)',
+      '**LB:** `/staff_lbclear` (apaga o último resultado LB entre dois times)',
       '**Tickets:** `/staff_ticketpanel` (posta o botão de abrir ticket)',
       '**FFL:** a staff confirma ou recusa pelos botões no canal da staff.',
     ].join('\n'),

@@ -85,4 +85,22 @@ defs.push(base('staff_setup', 'Staff: cria sozinho os cargos e canais de todos o
 defs.push(base('staff_sync', 'Staff: confere os cargos de todo mundo e atualiza os elencos do site'));
 defs.push(base('staff_ticketpanel', 'Staff: postar o painel para abrir tickets neste canal'));
 
+// ---------------- LB (leaderboard) ----------------
+defs.push(quando(str(team(base('lb', 'FO: marcar uma partida LB (ranking, não vale para a liga)'), 'time', 'Time adversário'), 'horario', 'Horário de Brasília, ex: 21:30')));
+{
+  let c = team(base('lbresults', 'FO: postar o resultado de uma partida LB (precisa de print)'), 'time', 'Time adversário');
+  c = str(c, 'set1', 'Set 1, seu time primeiro. Ex: 25-22');
+  c = str(c, 'set2', 'Set 2, seu time primeiro. Ex: 25-20');
+  c = c.addAttachmentOption((x) => x.setName('print1').setDescription('Print de um dos sets (obrigatório)').setRequired(true));
+  c = str(c, 'set3', 'Set 3 (só se estiver 1x1). Ex: 15-12', false);
+  c = user(c, 'mvp', 'MVP (geral)', false);
+  c = user(c, 'mvpo', 'MVP ofensivo', false);
+  c = user(c, 'mvpd', 'MVP defensivo', false);
+  c = c.addAttachmentOption((x) => x.setName('print2').setDescription('Print de outro set (opcional)').setRequired(false));
+  c = c.addAttachmentOption((x) => x.setName('print3').setDescription('Print de outro set (opcional)').setRequired(false));
+  defs.push(c);
+}
+defs.push(base('lbtop', 'Ranking LB dos times'));
+defs.push(team(team(base('staff_lbclear', 'Staff: apagar o último resultado LB entre dois times'), 'time1', 'Time 1'), 'time2', 'Time 2'));
+
 module.exports = defs.map((d) => d.toJSON());

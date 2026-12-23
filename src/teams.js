@@ -39,7 +39,10 @@ async function addMember(guild, clubId, userId, name, role, byId, kind = 'signed
 
 async function removeMember(guild, member, byId, kind = 'released') {
   await db.deleteMember(member.discord_id);
-  await roleToggle(guild, member.club_id, member.discord_id, false);
+  const st = await roleToggle(guild, member.club_id, member.discord_id, false);
+  if (st !== 'ok') {
+    await sendTo(guild.client, cfg.ch.staff, { embeds: [ui.embed(0xf97316).setDescription(`⚠️ Saiu do time, mas não consegui tirar os cargos de <@${member.discord_id}>. Tire manualmente e confira se o cargo do bot está **acima** dos cargos dos times.`)] });
+  }
   await syncClub(member.club_id);
   return db.logTransfer({ kind, discord_id: member.discord_id, name: member.name, club_id: member.club_id, by_id: byId });
 }

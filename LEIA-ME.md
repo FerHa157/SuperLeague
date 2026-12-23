@@ -1,4 +1,4 @@
-# Bot do Discord da SLL (versão 2.1)
+# Bot do Discord da SLL (versão 2.2)
 
 ## Como atualizar (você já tem o bot rodando)
 1. Feche o bot atual (na janela preta, `Ctrl+C`).
@@ -34,3 +34,13 @@ Horário de Brasília (GMT-3). Se os dois times já jogaram a ida, o bot marca a
 - A troca de logo agora é só pela staff, no painel do site (aba Times). Não existe mais /logo.
 - Não use "Restaurar dados originais" no site depois que a liga começar: isso recria os times e apaga a ligação com o bot.
 - Para a hospedagem 24h (Railway etc.), suba esta pasta no GitHub **sem o .env** e cadastre as variáveis do `.env` no painel do serviço.
+
+## Novidades da 2.2
+- **Correção:** `/release`, `/demand`, `/disband` e `/staff_unsign` agora tiram o cargo do time mesmo quando a pessoa tem um cargo duplicado ou "solto" com o nome do time. Se algo falhar, a staff é avisada no canal da staff.
+- **LB (leaderboard):** partidas oficiais que NÃO valem para a liga, só para o ranking LB.
+  - `/lb time horario quando` (FO): marca a partida LB. Funciona como o /gametime e abre as calls 5 min antes, na categoria "🏆 LB RANKINGS" (criada sozinha, ou use `LB_CATEGORY_ID`).
+  - `/lbresults time set1 set2 print1 [set3] [mvp] [mvpo] [mvpd] [print2] [print3]` (FO): posta o resultado. O print de pelo menos um set é obrigatório.
+  - `/lbtop` (todos): ranking LB (3/2/1/0 pontos, como na liga).
+  - `/staff_lbclear time1 time2` (staff): apaga o último resultado LB entre dois times.
+- Variáveis novas (todas opcionais; se vazias, o bot usa os canais da liga): `CH_LB_GAMETIMES`, `CH_LB_RESULTS`, `CH_LB_ANNOUNCEMENTS`, `LB_CATEGORY_ID`.
+- Depois de atualizar os arquivos, rode `npm run deploy` para registrar os 4 comandos novos.

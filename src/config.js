@@ -24,6 +24,12 @@ module.exports = {
     release: env('CH_RELEASE'),
     staff: env('CH_STAFF'),
   },
+  lb: {
+    gametimes: env('CH_LB_GAMETIMES') || env('CH_GAMETIMES'),
+    results: env('CH_LB_RESULTS') || env('CH_RESULTS'),
+    announcements: env('CH_LB_ANNOUNCEMENTS') || env('CH_ANNOUNCEMENTS'),
+  },
+  lbCategory: env('LB_CATEGORY_ID'),
   vcCategory: env('VC_CATEGORY_ID'),
   ticketCategory: env('TICKET_CATEGORY_ID'),
   supabaseUrl: env('SUPABASE_URL'),

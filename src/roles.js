@@ -57,12 +57,18 @@ async function apply(guild, row) {
   }
 }
 
-/** Tira o cargo do time, de FO e de Vice. */
+/** Tira o cargo do time, de FO e de Vice. Também tira cargos de time "soltos" (mesmo nome do time ou de outro time). */
 async function strip(guild, userId, clubId) {
   try {
-    const ids = [await db.clubRoleId(clubId), await db.getSetting(FO_ROLE.key), await db.getSetting(VICE_ROLE.key)].filter(Boolean);
     const m = await guild.members.fetch(userId);
-    const has = ids.filter((id) => m.roles.cache.has(id));
+    const clubs = await db.allClubsFull();
+    const ids = new Set([await db.clubRoleId(clubId), await db.getSetting(FO_ROLE.key), await db.getSetting(VICE_ROLE.key)].filter(Boolean));
+    for (const r of await db.allClubRoles()) ids.add(r.role_id);
+    const names = new Set(clubs.map((c) => c.name.trim().toLowerCase()));
+    for (const r of m.roles.cache.values()) {
+      if (!r.managed && r.id !== guild.id && names.has(r.name.trim().toLowerCase())) ids.add(r.id);
+    }
+    const has = [...ids].filter((id) => m.roles.cache.has(id));
     if (has.length) await m.roles.remove(has, 'SLL bot');
     return 'ok';
   } catch (e) {

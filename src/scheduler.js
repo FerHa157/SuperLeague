@@ -6,7 +6,7 @@ const teams = require('./teams');
 const { ts } = require('./util');
 const roles = require('./roles');
 
-async function createCall(guild, club, members, roleId) {
+async function createCall(guild, club, members, roleId, parent) {
   const speak = [P.ViewChannel, P.Connect, P.Speak];
   const overwrites = [
     { id: guild.id, allow: [P.ViewChannel, P.Connect], deny: [P.Speak] },
@@ -18,15 +18,28 @@ async function createCall(guild, club, members, roleId) {
   return guild.channels.create({
     name: `🏐 ${club.name}`.slice(0, 100),
     type: ChannelType.GuildVoice,
-    parent: cfg.vcCategory || null,
+    parent: parent || null,
     permissionOverwrites: overwrites,
   });
+}
+
+/** Categoria das calls LB: usa LB_CATEGORY_ID ou cria "🏆 LB RANKINGS" uma vez. */
+async function lbParent(guild) {
+  try {
+    if (cfg.lbCategory) return cfg.lbCategory;
+    const saved = await db.getSetting('cat_lb');
+    if (saved && (await guild.channels.fetch(saved).catch(() => null))) return saved;
+    const cat = await guild.channels.create({ name: '🏆 LB RANKINGS', type: ChannelType.GuildCategory });
+    await db.setSetting('cat_lb', cat.id);
+    return cat.id;
+  } catch (e) { console.warn('Categoria LB indisponível:', e.message); return null; }
 }
 
 async function announceStart(client, gt, match) {
   if (!(await db.claimGametime(gt.match_id))) return; // outro ciclo já pegou
   const guild = await client.guilds.fetch(cfg.guildId);
   const home = await db.club(match.home), away = await db.club(match.away);
+  const parent = match.lb ? await lbParent(guild) : cfg.vcCategory;
   const rows = [];
   const links = [];
   const pings = [];
@@ -35,7 +48,7 @@ async function announceStart(client, gt, match) {
     const roleId = await db.clubRoleId(club.id);
     if (roleId) pings.push(`<@&${roleId}>`);
     try {
-      const ch = await createCall(guild, club, ms, roleId);
+      const ch = await createCall(guild, club, ms, roleId, parent);
       rows.push({ match_id: match.id, club_id: club.id, channel_id: ch.id });
       links.push(`🔊 **${club.name}** → <#${ch.id}>`);
       try {
@@ -50,17 +63,17 @@ async function announceStart(client, gt, match) {
   if (rows.length) await db.insertVcs(rows);
   const at = Date.parse(gt.at);
   const lh = ui.logo(home, 'home'), la = ui.logo(away, 'away');
-  const e = ui.embed(0x22c55e).setTitle('🔔 MATCH STARTING SOON!')
+  const e = ui.embed(0x22c55e).setTitle(match.lb ? '🔔 LB MATCH STARTING SOON!' : '🔔 MATCH STARTING SOON!')
     .setDescription(`## ${home.name}  🆚  ${away.name}`)
     .addFields(
       { name: '⏰ Começa', value: `${ts(at, 'R')} • ${ts(at, 'f')}`, inline: true },
-      { name: '🏟️ Rodada', value: `${match.round}`, inline: true },
+      { name: match.lb ? '🏐 Tipo' : '🏟️ Rodada', value: match.lb ? 'LB (não vale para a liga)' : `${match.round}`, inline: true },
       { name: '🎧 Match VCs', value: links.join('\n') },
       { name: 'Como funciona', value: 'Todos podem entrar e ouvir. Só quem tem o cargo do time fala. O FO libera ou silencia alguém com `/unmute vc` e `/mute vc`.' },
     );
   if (lh.url) e.setAuthor({ name: home.name, iconURL: lh.url });
   if (la.url) e.setThumbnail(la.url);
-  await teams.sendTo(client, cfg.ch.announcements, { content: pings.join(' ') || undefined, embeds: [e], files: ui.files(lh, la) });
+  await teams.sendTo(client, match.lb ? cfg.lb.announcements : cfg.ch.announcements, { content: pings.join(' ') || undefined, embeds: [e], files: ui.files(lh, la) });
 }
 
 async function cleanupOld(client) {
@@ -80,6 +93,12 @@ async function tick(client) {
   try {
     const due = await db.gametimesDue(new Date(Date.now() + cfg.startSoonMs).toISOString());
     for (const gt of due) {
+      if (gt.match_id.startsWith('lb:')) {
+        const lbm = await db.lbMatch(Number(gt.match_id.slice(3)));
+        if (!lbm || lbm.status === 'finalizada') { await db.claimGametime(gt.match_id); continue; }
+        await announceStart(client, gt, { ...lbm, id: gt.match_id, lb: true });
+        continue;
+      }
       const match = await db.match(gt.match_id);
       if (!match || match.status === 'finalizada') { await db.claimGametime(gt.match_id); continue; }
       await announceStart(client, gt, match);

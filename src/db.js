@@ -172,6 +172,30 @@ async function mvpCounts(uid) {
 const allMembers = async () => un(await sb.from('team_members').select('*'));
 const allClubsFull = async () => un(await sb.from('clubs').select('id,name,sym,hue,pos').order('pos'));
 
+// ---------- LB (leaderboard) ----------
+const lbMatch = async (id) => un(await sb.from('lb_matches').select('*').eq('id', id).maybeSingle());
+const createLbMatch = async (home, away, by) =>
+  un(await sb.from('lb_matches').insert({ home, away, scheduled_by: by }).select('*').single());
+async function pendingLbBetween(a, b) {
+  const r = un(await sb.from('lb_matches').select('*').eq('status', 'agendada')
+    .or(`and(home.eq.${a},away.eq.${b}),and(home.eq.${b},away.eq.${a})`).order('id', { ascending: false }).limit(1));
+  return r[0] || null;
+}
+async function lastFinishedLbBetween(a, b) {
+  const r = un(await sb.from('lb_matches').select('*').eq('status', 'finalizada')
+    .or(`and(home.eq.${a},away.eq.${b}),and(home.eq.${b},away.eq.${a})`).order('id', { ascending: false }).limit(1));
+  return r[0] || null;
+}
+/** Só grava o resultado se a partida ainda estiver agendada (evita envio duplicado). */
+async function finishLbMatch(id, patch) {
+  const r = un(await sb.from('lb_matches').update({ ...patch, status: 'finalizada', played_at: new Date().toISOString() })
+    .eq('id', id).eq('status', 'agendada').select('id'));
+  return r.length > 0;
+}
+const deleteLbMatch = async (id) => un(await sb.from('lb_matches').delete().eq('id', id));
+const finishedLb = async () => un(await sb.from('lb_matches').select('*').eq('status', 'finalizada'));
+const allClubRoles = async () => un(await sb.from('club_roles').select('club_id,role_id'));
+
 // ---------- suspensões ----------
 async function activeSuspension(uid) {
   const r = un(
@@ -203,6 +227,7 @@ module.exports = {
   createForfeit, forfeit, pendingForfeit, setForfeitStatus, confirmedForfeitsSince,
   upsertMvps, deleteMvps, logTransfer,
   getSetting, setSetting, recentTransfers, transfersOfUser, mvpCounts, allMembers, allClubsFull,
+  lbMatch, createLbMatch, pendingLbBetween, lastFinishedLbBetween, finishLbMatch, deleteLbMatch, finishedLb, allClubRoles,
   activeSuspension, addSuspension, liftSuspensions,
   createTicket, openTicketByUser, ticketByChannel, closeTicket,
 };
