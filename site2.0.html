@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SLL SuperLeagueLegends</title>
+<meta name="description" content="Site da SLL (SuperLeagueLegends), liga de Volleyball Legends com 20 times e 38 rodadas. Formato 6v6, com inscrição por ticket. Mostra classificação automática, partidas, times, estatísticas, regulamento, página de inscrição, login e painel administrativo. Visual amarelo e preto de liga esportiva profissional.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--bg2:#151208;--card:#17140a;--line:#3a3010;--neon:#facc15;--lil:#fde68a;--w:#fafaf5;--mut:#a39b80;--gold:#f59e0b;--grn:#34d399;--red:#f43f5e;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:radial-gradient(900px 500px at 80% -5%,#4a3b05 0,transparent 60%),var(--bg);color:var(--w);font:400 16px/1.5 Barlow,system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0a0a0a;z-index:60}
+h1,h2,h3,.d{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:.01em;margin:0}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(10,10,10,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:auto;display:flex;align-items:center;gap:20px;padding:10px 16px}
+.logo{display:flex;align-items:center;gap:10px;font:700 24px "Barlow Condensed",sans-serif;white-space:nowrap}
+.logo i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 65% 40%,#0a0a0a 0 55%,transparent 56%),linear-gradient(135deg,var(--neon),var(--lil));box-shadow:0 0 16px var(--neon);display:inline-block}
+.logo small{color:var(--gold);font-size:15px;margin-left:4px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+nav a{padding:8px 12px;border-radius:8px;color:var(--mut);font-weight:600;white-space:nowrap}
+nav a:hover{color:var(--w)}nav a.on{color:#fff;background:var(--line);box-shadow:inset 0 -2px var(--neon)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{max-width:1120px;margin:auto;padding:24px 16px 60px}
+h2{font-size:32px;margin:30px 0 14px}
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:20px;padding:48px 28px;background:linear-gradient(135deg,#3d3004,#0d0b02 70%)}
+.hero h1{font-size:clamp(44px,9vw,92px);line-height:.95;text-shadow:0 0 40px rgba(250,204,21,.7);animation:rise .9s ease both}
+.hero p{color:var(--lil);max-width:520px;margin:14px 0 0}
+.ball{position:absolute;right:-60px;top:-50px;width:340px;height:340px;opacity:.35;animation:spin 60s linear infinite}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px;position:relative}
+.tile{background:rgba(23,20,10,.85);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tile b{display:block;font:700 34px "Barlow Condensed",sans-serif;color:var(--w)}.tile span{color:var(--mut);font-size:14px}
+.tile em{display:block;font-style:normal;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h3{font-size:22px;margin-bottom:10px}
+.lead{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#4a3b05,#17140a);border:1px solid var(--neon);border-radius:14px;padding:16px;box-shadow:0 0 30px rgba(250,204,21,.25);margin-top:18px}
+.lead .d{font-size:34px}.lead small{color:var(--gold);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font:600 14px Barlow,sans-serif;color:var(--mut);background:var(--bg2)}
+td.cl,th.cl{text-align:left}
+td.cl a{display:flex;align-items:center;gap:10px;font-weight:600}
+td.pts{font:700 20px "Barlow Condensed",sans-serif;color:var(--lil)}
+tr.z1 td:first-child{box-shadow:inset 4px 0 var(--grn)}tr.z2 td:first-child{box-shadow:inset 4px 0 var(--lil)}tr.z4 td:first-child{box-shadow:inset 4px 0 var(--red)}
+tr.z4{background:rgba(244,63,94,.07)}tr.z1{background:rgba(52,211,153,.06)}
+tr:hover td{background:rgba(250,204,21,.1)}
+.pos{font:700 18px "Barlow Condensed",sans-serif}
+.leg{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;color:var(--mut);font-size:14px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.crest{flex:none;filter:drop-shadow(0 0 6px rgba(250,204,21,.5))}
+.mrow{display:grid;grid-template-columns:90px 1fr 92px 1fr 110px;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border:0}.mrow .t{display:flex;align-items:center;gap:8px;font-weight:600}.mrow .t.r{justify-content:flex-end;text-align:right}
+.mrow .sc{font:700 26px "Barlow Condensed",sans-serif;text-align:center;background:var(--bg2);border-radius:8px;padding:2px 0}
+.mrow small{color:var(--mut)}
+@media(max-width:700px){.mrow{grid-template-columns:1fr 70px 1fr}.mrow>:first-child,.mrow>:last-child{grid-column:1/-1;display:flex;justify-content:space-between}}
+.chip{font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--line);color:var(--lil);justify-self:end}
+.chip.f{background:rgba(52,211,153,.18);color:var(--grn)}.chip.a{background:rgba(230,185,74,.2);color:var(--gold)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+button,.btn{font:600 15px Barlow,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--w);padding:8px 14px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--neon)}button.on,button.pri{background:var(--neon);border-color:var(--neon);color:#111111}
+button.dng{border-color:var(--red);color:var(--red)}
+select,input,textarea{font:inherit;background:var(--bg2);color:var(--w);border:1px solid var(--line);border-radius:8px;padding:7px 9px;max-width:100%}
+input[type=number]{width:60px}textarea{width:100%;min-height:100px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.cc{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;transition:border-color .2s,transform .2s}
+.cc:hover{border-color:var(--neon);transform:translateY(-2px)}.cc .d{font-size:24px;margin:8px 0 2px}.cc small{color:var(--mut)}
+.bars div.b{display:grid;grid-template-columns:110px 1fr 56px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bars .tr{height:12px;background:var(--bg2);border-radius:6px;overflow:hidden}.bars .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--neon),var(--lil));border-radius:6px}
+.form{display:grid;gap:10px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.adm{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.wl{display:inline-block;width:24px;height:24px;border-radius:6px;text-align:center;font-weight:700;margin-right:4px}.wl.v{background:var(--grn);color:#012}.wl.d{background:var(--red);color:#fff}
+.note{color:var(--mut);font-size:14px}.gold{color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--neon);color:#111111;font-weight:600;padding:10px 18px;border-radius:10px;z-index:80;display:none}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="logo" href="#inicio"><i></i>SLL<small>SuperLeagueLegends</small></a>
+<nav id="nav"><a href="#inicio">Início</a><a href="#classificacao">Classificação</a><a href="#partidas">Partidas</a><a href="#clubes">Clubes</a><a href="#estatisticas">Estatísticas</a><a href="#regulamento">Regulamento</a><a href="#inscricao">Inscrição</a><a href="#admin">Admin</a></nav></div></header>
+<main id="app"></main>
+<footer>SLL SuperLeagueLegends. Liga de Volleyball Legends no formato 6v6.<br><a href="#classificacao">Classificação</a> | <a href="#partidas">Partidas</a> | <a href="#inscricao">Inscrição</a> | <a href="#regulamento">Regulamento</a></footer>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const KEY='sll_v1';
+const SNAP=null; /* cópia pública dos dados, atualizada pelo organizador */
+const NAMES=["Lunaria","Eclipse","Nova","Orion","Astral","Zenith","Cosmos","Phantom","Vortex","Aurora","Titans","Shadow","Storm","Dragons","Velocity","Wolves","Blaze","Kings","Raiders","Infinity"];
+const SYM=["☾","◐","✦","◈","✧","▲","✺","☬","❖","✹","♛","☈","ϟ","♜","➤","♞","✸","♔","⚔","∞"];
+const FN=["Lucas","Rafael","Bruno","Caio","Davi","Enzo","Felipe","Gael","Hugo","Igor","João","Kauã","Leo","Miguel","Nico","Otávio","Pedro","Rian","Théo","Vitor"];
+const LN=["Silva","Souza","Lima","Costa","Rocha","Alves","Melo","Dias","Nunes","Pires","Ramos","Freitas","Moura","Cardoso","Teixeira","Barros","Campos","Mendes","Lopes","Araújo"];
+const POS=["Levantador","Ponteiro","Central","Oposto","Líbero","Ponteiro","Central"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S,db=null,cdoc=null,mdoc=null,me=false,who='',F={tab:'next',round:'all'},A={tab:'res',round:1,arm:''};
+
+function init(){
+  const clubs=NAMES.map((n,i)=>({id:'c'+i,name:n,sym:SYM[i],hue:25+(i*13)%45,
+    fo:FN[(i*3)%20]+' '+LN[(i*7+2)%20],
+    roster:POS.map((p,k)=>FN[(i*5+k*3)%20]+' '+LN[(i*3+k*7+1)%20]+' ('+p+')')}));
+  const ids=clubs.map(c=>c.id),n=20,ms=[];let k=0;
+  const rot=ids.slice(1);
+  for(let r=0;r<19;r++){
+    const arr=[ids[0],...rot];
+    for(let i=0;i<n/2;i++){
+      let h=arr[i],a=arr[n-1-i];if(i===0&&r%2)[h,a]=[a,h];else if(i>0&&(r+i)%2)[h,a]=[a,h];
+      const dt=new Date(Date.UTC(2027,0,9+r*7,i<5?22:0+24+1,0));
+      ms.push({id:'m'+(k++),round:r+1,home:h,away:a,d:iso(r,i),status:'agendada',hs:0,as:0,pts:[]});
+      ms.push({id:'m'+(k++),round:r+20,home:a,away:h,d:iso(r+19,i),status:'agendada',hs:0,as:0,pts:[]});
+    }
+    rot.unshift(rot.pop());
+  }
+  ms.sort((a,b)=>a.round-b.round);
+  return {clubs,matches:ms,seq:k};
+}
+function iso(r,i){const d=new Date(Date.UTC(2027,0,9+r*7));return d.toISOString().slice(0,10)+'T'+(i<5?'19:00':'21:00')}
+function load(){return init()}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2200)}
+let CSRF='';
+const SB=supabase.createClient('https://tdudbmvmesuknlfblqkk.supabase.co','sb_publishable_DRFn_435X4xjkhtWuIXSfA_N3PpAuU9');
+async function api(a,body){
+  if(a==='state'){const {data,error}=await SB.rpc('get_state');if(error)throw new Error(error.message);return data}
+  if(a==='me'){const {data}=await SB.auth.getSession();return {user:data.session?data.session.user.email:null}}
+  if(a==='login'){const {data,error}=await SB.auth.signInWithPassword({email:body.u,password:body.p});if(error)throw new Error('E-mail ou senha incorretos.');return {user:data.user.email}}
+  if(a==='logout'){await SB.auth.signOut();return {ok:1}}
+  if(a==='save'){const {error}=await SB.rpc('save_state',{p_clubs:body.clubs,p_matches:body.matches});if(error)throw new Error(error.message);return {ok:1}}
+}
+const canAdmin=()=>!!who;
+async function doLogin(){try{const j=await api('login',{u:$('#lu').value.trim(),p:$('#lp').value});who=j.user;CSRF=j.csrf;render()}catch(e){toast(e.message)}}
+function readClub(row,c){c.name=row.querySelector('.cn').value.trim()||c.name;c.sym=row.querySelector('.cs').value||c.sym;c.hue=+row.querySelector('.ch').value;c.fo=row.querySelector('.cco').value;c.roster=row.querySelector('.cr').value.split('\n').map(x=>x.trim()).filter(Boolean)}
+async function save(msg){
+  try{await api('save',{clubs:S.clubs,matches:S.matches});toast(msg)}catch(e){toast('Não foi possível salvar: '+e.message)}
+  render();
+}
+const byId=id=>S.clubs.find(c=>c.id===id)||{id,name:'?',sym:'?',hue:270,roster:[]};
+function crest(c,s=32){if(c.logo)return `<img class="crest" src="${esc(c.logo)}" width="${s}" height="${s}" alt="" style="object-fit:contain;border-radius:6px">`;const g='g'+c.id;return `<svg class="crest" width="${s}" height="${s*1.15}" viewBox="0 0 40 46" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${+c.hue||270} 80% 58%)"/><stop offset="1" stop-color="hsl(${+c.hue||270} 70% 20%)"/></linearGradient></defs><path d="M20 2 38 8v17c0 10-8 16-18 19C10 41 2 35 2 25V8z" fill="url(#${g})" stroke="#f59e0b" stroke-width="1.5"/><text x="20" y="29" text-anchor="middle" font-size="17" fill="#fff">${esc(c.sym)}</text></svg>`}
+
+function table(){
+  const t={};S.clubs.forEach(c=>t[c.id]={c,p:0,j:0,v:0,d:0,sp:0,sc:0,pp:0,pc:0,h:{},seq:[]});
+  S.matches.filter(m=>m.status==='finalizada').sort((a,b)=>a.round-b.round).forEach(m=>{
+    const H=t[m.home],Aw=t[m.away];if(!H||!Aw)return;
+    [[H,Aw,m.hs,m.as,0],[Aw,H,m.as,m.hs,1]].forEach(([x,y,s,u,side])=>{
+      const p=s>u?(u===0?3:2):(s===0?0:1);
+      x.j++;x.sp+=s;x.sc+=u;x.p+=p;s>u?x.v++:x.d++;x.seq.push(s>u);
+      (m.pts||[]).forEach(q=>{x.pp+=q[side];x.pc+=q[1-side]});
+      x.h[y.c.id]=(x.h[y.c.id]||0)+p;
+    });
+  });
+  const arr=Object.values(t);
+  arr.sort((a,b)=>b.p-a.p||b.v-a.v||(b.sp-b.sc)-(a.sp-a.sc)||b.sp-a.sp||((b.h[a.c.id]||0)-(a.h[b.c.id]||0))||(b.pp-b.pc)-(a.pp-a.pc)||a.c.name.localeCompare(b.c.name));
+  arr.forEach((x,i)=>{x.pos=i+1;x.sd=x.sp-x.sc;x.apr=x.j?x.p/(3*x.j)*100:0;
+    let w=0,l=0,cw=0,cl=0;x.seq.forEach(v=>{if(v){cw++;cl=0}else{cl++;cw=0}w=Math.max(w,cw);l=Math.max(l,cl)});x.bw=w;x.bl=l});
+  return arr;
+}
+const zone=p=>p<=8?'z1':p>=17?'z4':'z2';
+const fmt=m=>{const d=new Date(m.d);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+const stLabel=s=>s==='finalizada'?['Finalizada','f']:s==='andamento'?['Em andamento','a']:['Agendada',''];
+
+function tableHTML(T,full){
+  return `<div class="tw"><table><thead><tr><th>POS.</th><th class="cl">CLUBE</th><th>PTS</th><th>J</th><th>V</th><th>D</th><th>SP</th><th>SC</th><th>SD</th></tr></thead><tbody>${T.map(x=>`<tr class="${zone(x.pos)}"><td class="pos">${x.pos}</td><td class="cl"><a href="#clube-${x.c.id}">${crest(x.c,26)}${esc(x.c.name)}</a></td><td class="pts">${x.p}</td><td>${x.j}</td><td>${x.v}</td><td>${x.d}</td><td>${x.sp}</td><td>${x.sc}</td><td>${x.sd>0?'+':''}${x.sd}</td></tr>`).join('')}</tbody></table></div>`+(full?`<div class="leg"><span><i style="background:var(--grn)"></i>1º ao 8º: vaga em outra competição</span><span><i style="background:var(--lil)"></i>9º ao 16º: permanência na SLL</span><span><i style="background:var(--red)"></i>17º ao 20º: rebaixamento para a Série B</span></div><p class="note">Desempate: vitórias, saldo de sets, sets vencidos, confronto direto e saldo de pontos nos sets.</p>`:'');
+}
+function matchRow(m){
+  const h=byId(m.home),a=byId(m.away),[sl,sc]=stLabel(m.status),fin=m.status!=='agendada';
+  const res=m.status==='finalizada'?(m.hs>m.as?h.name:a.name)+' venceu por '+Math.max(m.hs,m.as)+'×'+Math.min(m.hs,m.as):'Sem resultado';
+  return `<div class="mrow"><div><b>Rodada ${m.round}</b><br><small>${fmt(m)}</small></div><div class="t r">${esc(h.name)} ${crest(h,26)}</div><div class="sc">${fin?m.hs+' × '+m.as:'×'}</div><div class="t">${crest(a,26)} ${esc(a.name)}</div><div><span class="chip ${sc}">${sl}</span><br><small>${esc(res)}</small></div></div>`;
+}
+const fin=()=>S.matches.filter(m=>m.status==='finalizada');
+const nextR=()=>{const m=S.matches.find(m=>m.status!=='finalizada');return m?m.round:38};
+
+function vHome(){
+  const T=table(),played=fin().length,L=T[0];
+  const last=fin().slice().sort((a,b)=>b.round-a.round).slice(0,5),nx=S.matches.filter(m=>m.status!=='finalizada').slice(0,5);
+  return `<section class="hero"><svg class="ball" viewBox="0 0 100 100" fill="none" stroke="#fde68a" stroke-width="1.2"><circle cx="50" cy="50" r="48"/><path d="M50 2C30 25 30 75 50 98M50 2c20 23 20 73 0 96M4 35c30 8 62 8 92 0M4 65c30-8 62-8 92 0"/></svg>
+  <div style="position:relative"><span class="gold d" style="font-size:22px">Temporada 26/27</span><h1>SLL<br><span style="font-size:.36em;color:var(--lil)">SuperLeagueLegends</span></h1><p>A elite do Volleyball Legends em pontos corridos. Vinte times, trinta e oito rodadas e um só campeão.</p><p style="margin-top:18px"><a href="#inscricao"><button class="pri">Inscreva seu time</button></a> <a href="#classificacao"><button>Ver classificação</button></a></p></div>
+  <div class="tiles"><div class="tile"><b>20</b><span>clubes participantes</span></div><div class="tile"><b>38</b><span>rodadas</span></div><div class="tile"><b>380</b><span>partidas</span></div><div class="tile"><b>6v6</b><span>formato das partidas</span></div><div class="tile"><b>MD3</b><span>melhor de 3 sets</span></div><div class="tile"><b>${played}</b><span>partidas disputadas</span></div></div></section>
+  <div class="lead">${played?crest(L.c,56):'<span class="d" style="font-size:44px">☾</span>'}<div><small>${played?'Líder da competição':'Líder da competição'}</small><div class="d">${played?esc(L.c.name):'Aguardando a 1ª rodada'}</div><span class="note">${played?L.p+' pontos em '+L.j+' jogos, saldo de sets '+(L.sd>0?'+':'')+L.sd:'Todos os clubes começam com zero pontos.'}</span></div></div>
+  <div class="grid2"><div><h2>Últimos resultados</h2><div class="panel" style="padding:0">${last.length?last.map(matchRow).join(''):'<p class="note" style="padding:16px">Nenhum resultado registrado ainda.</p>'}</div></div>
+  <div><h2>Próximos confrontos</h2><div class="panel" style="padding:0">${nx.map(matchRow).join('')}</div></div></div>
+  <h2>Classificação</h2>${tableHTML(T.slice(0,5))}<p><a href="#classificacao"><button class="pri">Ver tabela completa</button></a></p>${homeExtra(T,played)}`;
+}
+function vTable(){return `<h2 style="margin-top:6px">Classificação</h2>`+tableHTML(table(),true)}
+function vMatches(){
+  const rs=[...Array(38)].map((_,i)=>i+1);
+  let ms=S.matches.filter(m=>F.tab==='next'?m.status!=='finalizada':m.status==='finalizada');
+  if(F.round!=='all')ms=ms.filter(m=>m.round==F.round);
+  if(F.tab==='prev')ms.sort((a,b)=>b.round-a.round);
+  const total=ms.length;ms=ms.slice(0,20);
+  return `<h2 style="margin-top:6px">Partidas</h2><div class="tabs"><button data-act="ftab" data-v="next" class="${F.tab==='next'?'on':''}">Próximas partidas</button><button data-act="ftab" data-v="prev" class="${F.tab==='prev'?'on':''}">Partidas anteriores</button><select id="fr" aria-label="Rodada"><option value="all">Todas as rodadas</option>${rs.map(r=>`<option value="${r}" ${F.round==r?'selected':''}>Rodada ${r}</option>`).join('')}</select></div>
+  <div class="panel" style="padding:0">${ms.length?ms.map(matchRow).join(''):'<p class="note" style="padding:16px">Nenhuma partida nesta lista.</p>'}</div>${total>20?`<p class="note">Mostrando 20 de ${total}. Escolha uma rodada para ver as demais.</p>`:''}`;
+}
+function vClubs(){
+  const T=table();
+  return `<h2 style="margin-top:6px">Clubes</h2><div class="cards">${T.map(x=>`<a class="cc" href="#clube-${x.c.id}">${crest(x.c,44)}<div class="d">${esc(x.c.name)}</div><small>${x.pos}º lugar, ${x.p} pts</small><br><small>${x.v}V ${x.d}D, sets ${x.sp}:${x.sc}</small></a>`).join('')}</div>`;
+}
+function vClub(id){
+  const T=table(),x=T.find(t=>t.c.id===id);if(!x)return '<p>Clube não encontrado.</p>';
+  const c=x.c,ms=S.matches.filter(m=>m.home===id||m.away===id);
+  const hist=ms.filter(m=>m.status==='finalizada');
+  return `<p><a href="#clubes" class="note">Voltar aos clubes</a></p><div class="lead" style="margin-top:6px">${crest(c,72)}<div><small>${x.pos}º lugar</small><div class="d">${esc(c.name)}</div><span class="note">Franchise Owner (FO): ${esc(c.fo)}</span></div></div>
+  <div class="tiles"><div class="tile"><b>${x.p}</b><span>pontos</span></div><div class="tile"><b>${x.v}V ${x.d}D</b><span>${x.j} jogos</span></div><div class="tile"><b>${x.sp}:${x.sc}</b><span>sets pró e contra</span></div><div class="tile"><b>${x.sd>0?'+':''}${x.sd}</b><span>saldo de sets</span></div><div class="tile"><b>${x.apr.toFixed(0)}%</b><span>aproveitamento</span></div></div>
+  <div class="grid2"><div><h2>Elenco</h2><div class="panel"><p class="note" style="margin-top:0">Franchise Owner (FO): ${esc(c.fo)}</p>${c.roster.map(p=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(p)}</div>`).join('')||'<p class="note">Sem jogadores cadastrados.</p>'}</div></div>
+  <div><h2>Histórico de resultados</h2><div class="panel">${hist.length?`<p>${hist.map(m=>{const home=m.home===id,w=(home?m.hs>m.as:m.as>m.hs);return `<span class="wl ${w?'v':'d'}" title="Rodada ${m.round}">${w?'V':'D'}</span>`}).join('')}</p>`+hist.slice(-8).reverse().map(m=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><small>Rodada ${m.round}</small> ${esc(byId(m.home).name)} <b>${m.hs}×${m.as}</b> ${esc(byId(m.away).name)}</div>`).join(''):'<p class="note">Ainda sem partidas disputadas.</p>'}</div></div></div>
+  <h2>Próximas partidas</h2><div class="panel" style="padding:0">${ms.filter(m=>m.status!=='finalizada').slice(0,5).map(matchRow).join('')||'<p class="note" style="padding:16px">Temporada concluída.</p>'}</div>`;
+}
+function vStats(){
+  const T=table(),p=T.filter(x=>x.j>0);
+  const best=(f,fmtv)=>{if(!p.length)return ['—','Sem dados ainda'];const x=p.slice().sort((a,b)=>f(b)-f(a))[0];return [esc(x.c.name),fmtv(x)]};
+  const items=[['Maior número de vitórias',...best(x=>x.v,x=>x.v+' vitórias')],['Melhor aproveitamento',...best(x=>x.apr,x=>x.apr.toFixed(1)+'%')],['Mais sets vencidos',...best(x=>x.sp,x=>x.sp+' sets')],['Melhor saldo de sets',...best(x=>x.sd,x=>(x.sd>0?'+':'')+x.sd)],['Melhor sequência de vitórias',...best(x=>x.bw,x=>x.bw+' seguidas')],['Pior sequência de derrotas',...best(x=>x.bl,x=>x.bl+' seguidas')]];
+  const bars=(arr,val,max,lab)=>arr.map(x=>`<div class="b"><span>${esc(x.c.name)}</span><div class="tr"><i style="width:${max?Math.max(val(x)/max*100,0):0}%"></i></div><b>${lab(x)}</b></div>`).join('');
+  const bySP=T.slice().sort((a,b)=>b.sp-a.sp),maxSP=Math.max(1,...T.map(x=>x.sp));
+  return `<h2 style="margin-top:6px">Estatísticas</h2><div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${items.map(i=>`<div class="tile"><span>${i[0]}</span><b>${i[1]}</b><span>${i[2]}</span></div>`).join('')}</div>
+  <div class="grid2"><div><h2>Aproveitamento</h2><div class="panel bars">${bars(T.slice().sort((a,b)=>b.apr-a.apr),x=>x.apr,100,x=>x.apr.toFixed(0)+'%')}</div></div>
+  <div><h2>Sets vencidos</h2><div class="panel bars">${bars(bySP,x=>x.sp,maxSP,x=>x.sp)}</div></div></div>`;
+}
+let RB='geral';
+function vRules(){
+  const tb=(h,rows)=>`<div class="tw" style="margin:10px 0"><table style="min-width:0"><tr>${h.map((x,i)=>`<th class="${i?'':'cl'}">${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((x,i)=>`<td class="${i?'':'cl'}" style="${i?'text-align:left':''}">${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  const cm=x=>`<code style="color:var(--lil)">${x}</code>`;
+  const tabs=[['geral','Visão geral'],['off','Regras off game'],['in','Regras in game'],['fo','Guia do FO']];
+  const B={};
+  B.geral=`<div class="panel"><h3>Formato</h3><p>A SLL reúne <b>20 times</b> em pontos corridos, com <b>38 rodadas</b> e <b>380 partidas</b>. Cada time enfrenta os outros 19 clubes duas vezes, uma em cada turno. As partidas são disputadas no formato <b>6v6</b>, em melhor de 3 sets (MD3).</p>
+  <h3>Pontuação</h3>${tb(['Resultado','Pontos'],[['Vitória por 2×0','3'],['Vitória por 2×1','2'],['Derrota por 1×2','1'],['Derrota por 0×2','0']])}
+  <h3>Critérios de desempate</h3><ol><li>Maior número de vitórias</li><li>Melhor saldo de sets</li><li>Maior número de sets vencidos</li><li>Confronto direto</li><li>Melhor saldo de pontos nos sets</li></ol>
+  <h3>Zonas da tabela</h3>${tb(['Posição','Situação'],[['1º ao 8º','Vaga em outra competição'],['9º ao 16º','Permanência na SLL'],['17º ao 20º','Rebaixamento para a Série B']])}
+  <p>A classificação é calculada automaticamente a partir dos resultados registrados e não é editada manualmente.</p>
+  <h3>Encerramento da temporada</h3><p>Ao final das 38 rodadas, o 1º colocado é declarado campeão. Os 8 primeiros garantem vaga em outra competição, os clubes do 9º ao 16º permanecem na SLL e os 4 últimos são rebaixados para a Série B.</p></div>`;
+  B.off=`<div class="panel"><p class="note" style="margin-top:0">Regras de fora da partida: times, elenco, agendamento, resultados e conduta.</p>
+  <h3>Inscrição e Franchise Owner</h3><p><b>Inscrição.</b> Para inscrever um time é obrigatório abrir um ticket com a organização, informando nome do time, logo, Franchise Owner (FO) e jogadores. A vaga só vale depois de confirmada. São 20 vagas.</p><p><b>Franchise Owner (FO).</b> O FO é o dono geral do time. É a pessoa que inscreve o time, convida jogadores e marca as partidas. Cada time pode ter até 2 Vices.</p>
+  <h3>Elenco</h3><p><b>Composição.</b> Cada time tem de 6 a 15 integrantes, incluindo o FO (Team Leader) e até 2 Vices. O mínimo para jogar é 6. Em partida jogam 6; os demais são reservas e não precisam estar na call.</p><p><b>Convites.</b> O FO convida jogadores por ${cm('/offer')}, e o jogador responde ao convite por mensagem privada. O convite pode ser feito a qualquer momento, inclusive no meio de uma partida, e não há limite de convites. Use ${cm('/roster')} para conferir o elenco.</p><p><b>Saída de jogador.</b> Use ${cm('/demand')} para sair do time. São 2 usos gratuitos por temporada, com intervalo de 15 dias. Consulte sua disponibilidade com ${cm('/check demands')}.</p><p><b>Liberar jogador.</b> O FO só consegue tirar jogadores com ${cm('/release')} aos <b>sábados e domingos</b> (horário de Brasília). Durante a semana, quem quiser sair do time precisa usar ${cm('/demand')}.</p>
+  <h3>Partidas e agendamento</h3><p>Os confrontos de cada rodada seguem o calendário oficial publicado no site. O FO marca o horário do jogo com ${cm('/gametime')}, sempre no horário de Brasília (GMT−3). Cada time precisa de <b>no mínimo 6 pessoas na call</b> da partida.</p>
+  <h3>Resultado</h3><p>A série é melhor de 3 sets. Use ${cm('/submit_results')} e informe primeiro o placar do seu time em cada set, por exemplo 25-22. Preencha o terceiro set somente se os times estiverem empatados após os dois primeiros. Os placares possíveis são 2×0, 2×1, 1×2 e 0×2.</p>
+  <h3>Forfeit (FFL)</h3><p>A tolerância é de <b>10 minutos</b> para entrar nas calls e <b>10 minutos</b> para entrar no servidor. Se o adversário não tiver 6 pessoas na call depois da tolerância, o FO abre um <b>ticket com as provas</b> (prints ou vídeo) e só então pode solicitar ${cm('/ffl')}. A staff confirma a falta. O time que vence por FFL é contabilizado como se tivesse vencido por 2×0, ou seja, ganha 3 pontos, e o time faltante recebe derrota por 0×2.</p><p>O contador de FFL reinicia às segundas-feiras, à meia-noite. Ao atingir 3 FFL, o caso vai para a staff avaliar o disband forçado.</p>
+  <h3>Disband voluntário</h3><p>O FO solicita o disband no formulário de Suporte Geral. O FO recebe suspensão de 30 dias.</p>
+  <h3>Conduta</h3><p><b>Wintrade.</b> Wintrade, que é combinar ou trocar resultados entre times, é proibido e não vale.</p></div>`;
+  B.in=`<div class="panel"><p class="note" style="margin-top:0">Restrições durante a partida.</p>${tb(['Regra','O que não vale na partida'],[['Blockset','Proibido em qualquer situação.'],['2B (Two Block)','É proibido dois jogadores bloquearem ao mesmo tempo.'],['Flags','É proibido usar qualquer flag que esteja na lista de flags proibidas ou que dê vantagem.'],['Personagens','São banidos: Jinko, Shiro, Mamori, Mikage, Akari, Riku, Ibara, Yogan, Hakka, Ronin, Kumo e Encho.'],['Lead Feet','É proibido usar a habilidade Lead Feet.'],['Counter Spike','Proibido em qualquer situação.'],['OB (Off Block)','É proibido fazer OB imediatamente após um block.']])}
+  <h3>Punição</h3><p>Se o time infringir uma regra e o lance resultar em ponto, ele deve devolver 2 pontos. Se infringir a regra e o lance não resultar em ponto, devolve apenas 1 ponto.</p></div>`;
+  B.fo=`<div class="panel"><p class="note" style="margin-top:0">O FO cuida do time do começo ao fim da temporada: inscrição, elenco, horários e resultados.</p>
+  <h3>Passo a passo</h3><ol><li>Abra um ticket de inscrição com nome do time, logo, FO e jogadores, e aguarde a confirmação da vaga.</li><li>Monte o elenco de 6 a 15 integrantes com ${cm('/offer')} e confira com ${cm('/roster')}.</li><li>Veja o calendário da rodada no site e marque o horário do jogo com ${cm('/gametime')}, no horário de Brasília (GMT−3).</li><li>Jogue a série em melhor de 3 sets seguindo as regras in game.</li><li>Registre o placar com ${cm('/submit_results')}, informando primeiro o resultado do seu time em cada set.</li><li>Acompanhe a classificação e os resultados no site.</li></ol>
+  <h3>Comandos</h3>${tb(['Comando','Para que serve'],[[cm('/offer'),'Convidar um jogador para o time'],[cm('/roster'),'Conferir o elenco'],[cm('/release'),'Tirar um jogador do time (só aos sábados e domingos)'],[cm('/demand'),'Sair do time (2 usos gratuitos por temporada, intervalo de 15 dias)'],[cm('/check demands'),'Consultar sua disponibilidade de /demand'],[cm('/gametime'),'Marcar o horário da partida'],[cm('/submit_results'),'Registrar o placar da série'],[cm('/ffl'),'Solicitar forfeit (precisa de ticket com provas, após 10 minutos de tolerância)']])}
+  <h3>Checklist do FO</h3><ul style="list-style:none;padding-left:0"><li>☐ Ticket de inscrição confirmado</li><li>☐ Elenco com no mínimo 6 e no máximo 15 integrantes</li><li>☐ Mínimo de 6 pessoas na call da partida</li><li>☐ Horário de cada partida marcado com /gametime</li><li>☐ Placar enviado após cada partida</li><li>☐ FFL da semana abaixo de 3</li></ul>
+  <h3>Pontos de atenção</h3><ul><li>3 FFL no mesmo contador levam o caso para a staff avaliar o disband forçado.</li><li>O disband voluntário gera suspensão de 30 dias para o FO.</li><li>O /release só funciona aos sábados e domingos; durante a semana use /demand.</li><li>Para pedir FFL é preciso abrir um ticket com as provas antes.</li><li>Wintrade é proibido. Infrações às regras in game fazem o time devolver pontos.</li></ul></div>`;
+  return `<h2 style="margin-top:6px">Regulamento</h2><p class="note">Temporada 26/27. Regras oficiais da SLL.</p><div class="tabs">${tabs.map(t=>`<button data-act="rtab" data-v="${t[0]}" class="${RB===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${B[RB]}`;
+}
+function homeExtra(T,played){
+  const pct=played/380*100,r=nextR(),top=T.slice(0,3);
+  const feat=[['Competição de elite','20 times disputam 38 rodadas em pontos corridos.'],['Tabela automática','A classificação é calculada sozinha a cada resultado, com critérios claros de desempate.'],['Times com identidade','Cada franquia tem logo, Franchise Owner e elenco próprios.']];
+  return `<h2>Temporada em andamento</h2><div class="panel"><div class="row" style="justify-content:space-between"><b>Rodada atual: ${r} de 38</b><span class="note">${played} de 380 partidas disputadas</span></div><div class="bars"><div class="tr" style="margin-top:8px"><i style="width:${pct}%"></i></div></div></div>${played?`<h2>Pódio parcial</h2><div class="cards">${top.map(x=>`<a class="cc" href="#clube-${x.c.id}">${crest(x.c,44)}<div class="d">${x.pos}º ${esc(x.c.name)}</div><small>${x.p} pontos, ${x.v}V ${x.d}D</small></a>`).join('')}</div>`:''}<h2>Por que a SLL</h2><div class="cards">${feat.map(f=>`<div class="cc"><div class="d">${f[0]}</div><small>${f[1]}</small></div>`).join('')}</div><div class="lead" style="margin-top:26px"><div><div class="d">Seu time na SLL</div><span class="note">Formato 6v6. A inscrição é feita abrindo um ticket com a organização.</span></div><a href="#inscricao" style="margin-left:auto"><button class="pri">Como se inscrever</button></a></div>`;
+}
+function vJoin(){
+  const st=[['1','Monte o trio','Reúna no mínimo 6 jogadores. O elenco pode ter até 15 integrantes.'],['2','Defina a franquia','Escolha o nome do time e o Franchise Owner (FO), o dono geral do time.'],['3','Abra um ticket','Envie nome, logo, FO e jogadores pelo ticket da organização.'],['4','Aguarde a confirmação','Confirmada a vaga, seu time entra na tabela e no calendário.']];
+  const fq=[['Como me inscrevo?','Abrindo um ticket com a organização da SLL. A inscrição só vale depois de confirmada.'],['Quantos times participam?','São 20 vagas, 38 rodadas e 380 partidas.'],['Qual é o formato das partidas?','6v6, em melhor de 3 sets (MD3).'],['Quem é o Franchise Owner (FO)?','O dono geral do time, que responde pela franquia.'],['Quantos jogadores tem cada time?','De 6 a 15 integrantes, incluindo o FO e até 2 Vices. Em partida jogam 6 e os reservas não precisam estar na call.'],['O que acontece se um time não tiver 6 jogadores?','Cada time precisa de no mínimo 6 pessoas na call. Há 10 minutos de tolerância para entrar nas calls e 10 minutos para entrar no servidor. Passado esse prazo, o FO do outro time abre um ticket com as provas e pede o FFL; a staff decide. A vitória por FFL vale 2×0.'],['Posso contratar jogadores durante a semana?','Sim. O FO pode usar /offer a qualquer momento, até no meio de uma partida, sem limite. Para tirar jogadores, o /release só funciona aos sábados e domingos; durante a semana quem quiser sair usa /demand.'],['Como é a pontuação?','2×0 vale 3 pontos, 2×1 vale 2, derrota por 1×2 vale 1 e derrota por 0×2 vale 0.'],['O que acontece no fim?','O 1º é campeão, os 8 primeiros garantem vaga em outra competição e os 4 últimos são rebaixados para a Série B.']];
+  return `<h2 style="margin-top:6px">Inscrição</h2><p class="note">Quatro passos para colocar seu time na SLL.</p><div class="cards">${st.map(x=>`<div class="cc"><span class="d gold" style="font-size:34px">${x[0]}</span><div class="d">${x[1]}</div><small>${x[2]}</small></div>`).join('')}</div><h2>O que enviar no ticket</h2><div class="panel"><ul style="margin:0;padding-left:20px"><li>Nome do time</li><li>Logo do time</li><li>Franchise Owner (FO)</li><li>Os jogadores do elenco (mínimo 6, máximo 15)</li></ul></div><h2>Perguntas frequentes</h2><div class="panel">${fq.map(q=>`<details style="padding:8px 0;border-bottom:1px solid var(--line)"><summary style="cursor:pointer;font-weight:600">${q[0]}</summary><p class="note" style="margin:8px 0 0">${q[1]}</p></details>`).join('')}</div>`;
+}
+/* ADMIN */
+const OPT=[['','Agendada'],['2-0','2×0'],['1-2','1×2'],['0-2','0×2'],['2-1','2×1']];
+function admRow(m){
+  const h=byId(m.home),a=byId(m.away),v=m.status==='finalizada'?m.hs+'-'+m.as:'';
+  const P=[0,1,2].map(i=>{const q=(m.pts||[])[i]||['',''];return `<input type="number" min="0" class="p${i}h" value="${q[0]}" aria-label="Pontos mandante set ${i+1}"> x <input type="number" min="0" class="p${i}a" value="${q[1]}" aria-label="Pontos visitante set ${i+1}">`}).join(' ');
+  return `<div class="adm" data-id="${m.id}"><div><b>${esc(h.name)} × ${esc(a.name)}</b> <small class="note">Rodada ${m.round}</small><div class="row" style="margin-top:6px"><select class="sc">${OPT.map(o=>`<option value="${o[0]}" ${o[0]===v?'selected':''}>${o[1]}</option>`).join('')}</select><select class="st"><option value="">Auto</option><option value="andamento" ${m.status==='andamento'?'selected':''}>Em andamento</option></select><input type="datetime-local" class="dt" value="${esc(m.d)}"></div><details><summary class="note">Pontos por set (opcional, usado no desempate)</summary><div class="row">${P}</div></details></div><div class="row"><button class="pri" data-act="saveRes" data-id="${m.id}">Salvar</button><button class="${A.arm===m.id?'dng':''}" data-act="delMatch" data-id="${m.id}">${A.arm===m.id?'Confirmar exclusão':'Excluir'}</button></div></div>`;
+}
+function vAdmin(){
+  if(!canAdmin()){
+    return `<h2 style="margin-top:6px">Entrar</h2><div class="panel form" style="max-width:420px"><p class="note" style="margin:0">Acesso para administradores da SLL.</p><label>E-mail<input id="lu" type="email" autocomplete="username"></label><label>Senha<input id="lp" type="password" autocomplete="current-password"></label><button class="pri" data-act="login">Entrar</button></div>`;
+  }
+  const warn='';
+  const tabs=[['res','Resultados'],['mat','Nova partida'],['clu','Times'],['fer','Ferramentas']];
+  let body='';
+  if(A.tab==='res'){
+    const rs=[...Array(38)].map((_,i)=>i+1);
+    body=`<div class="row" style="margin-bottom:10px"><label>Rodada <select id="ar">${rs.map(r=>`<option value="${r}" ${A.round==r?'selected':''}>${r}</option>`).join('')}</select></label><span class="note">Para corrigir um erro, escolha o placar certo e salve de novo. A tabela se recalcula sozinha.</span></div><div class="panel">${S.matches.filter(m=>m.round==A.round).map(admRow).join('')||'<p class="note">Sem partidas nesta rodada.</p>'}</div>`;
+  }else if(A.tab==='mat'){
+    const o=S.clubs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    body=`<div class="panel form" style="max-width:460px"><label>Rodada <input id="nr" type="number" min="1" value="${A.round}"></label><label>Mandante <select id="nh">${o}</select></label><label>Visitante <select id="na">${o}</select></label><label>Data e hora <input id="nd" type="datetime-local" value="2027-01-09T19:00"></label><button class="pri" data-act="addMatch">Registrar partida</button></div>`;
+  }else if(A.tab==='clu'){
+    body=`<p class="note">Ajuste logo, nome, Franchise Owner (FO) e jogadores de cada time. A logo escolhida é reduzida automaticamente. Salve os outros campos antes de remover a logo.</p><div class="panel">${S.clubs.map(c=>`<div class="adm" data-id="${c.id}" style="grid-template-columns:1fr"><div class="row">${crest(c,44)}<input class="cn" value="${esc(c.name)}" aria-label="Nome do time"><label class="note">Logo <input type="file" class="cl" accept="image/*"></label>${c.logo?`<button data-act="rmLogo" data-id="${c.id}">Remover logo</button>`:''}</div><div class="row"><input class="cco" value="${esc(c.fo)}" placeholder="Franchise Owner (FO)" aria-label="Franchise Owner (FO)"><input class="cs" value="${esc(c.sym)}" maxlength="2" style="width:56px" aria-label="Símbolo"><label class="note">Cor <input class="ch" type="range" min="0" max="360" value="${+c.hue||48}"></label></div><textarea class="cr" placeholder="Um jogador por linha. Ex: Lucas Silva (Levantador)" aria-label="Jogadores">${esc(c.roster.join('\n'))}</textarea><div class="row"><button class="pri" data-act="saveClub" data-id="${c.id}">Salvar time</button><button class="${A.arm===c.id?'dng':''}" data-act="delClub" data-id="${c.id}">${A.arm===c.id?'Confirmar exclusão':'Excluir time'}</button></div></div>`).join('')}<div class="row" style="margin-top:12px"><input id="newc" placeholder="Nome do novo time"><button data-act="addClub">Cadastrar time</button></div></div>`;
+  }else{
+    body=`<div class="panel form" style="max-width:520px"><p class="note" style="margin:0">Use para testar o site. A classificação sempre é calculada a partir dos resultados, nunca editada à mão.</p><button data-act="sim">Simular próxima rodada</button><button class="${A.arm==='rr'?'dng':''}" data-act="resetRes">${A.arm==='rr'?'Confirmar: apagar resultados':'Zerar todos os resultados'}</button><button class="${A.arm==='ra'?'dng':''}" data-act="resetAll">${A.arm==='ra'?'Confirmar: restaurar tudo':'Restaurar dados originais'}</button></div>`;
+  }
+  return `<h2 style="margin-top:6px">Painel administrativo</h2>${warn}<div class="tabs"><button data-act="logout">Sair</button>${tabs.map(t=>`<button data-act="atab" data-v="${t[0]}" class="${A.tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}`;
+}
+function setRes(m,v,row){
+  if(!v){m.status='agendada';m.hs=m.as=0;m.pts=[];return}
+  const [h,a]=v.split('-').map(Number);m.status='finalizada';m.hs=h;m.as=a;m.pts=[];
+  const n=h+a;for(let i=0;i<n;i++){const x=row.querySelector('.p'+i+'h').value,y=row.querySelector('.p'+i+'a').value;if(x!==''&&y!=='')m.pts.push([+x,+y])}
+}
+function sim(){
+  const r=nextR();S.matches.filter(m=>m.round===r&&m.status!=='finalizada').forEach(m=>{
+    const hw=Math.random()<.55,two=Math.random()<.55,W=2,L=two?0:1;
+    m.hs=hw?W:L;m.as=hw?L:W;m.status='finalizada';m.pts=[];
+    const seq=two?[1,1]:(Math.random()<.5?[1,0,1]:[0,1,1]);
+    seq.forEach((w,i)=>{const lo=i===2?8+Math.floor(Math.random()*6):15+Math.floor(Math.random()*9),hi=i===2?15:25;const homeWon=(w===1)===hw;m.pts.push(homeWon?[hi,lo]:[lo,hi])});
+  });
+  return r;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,row=b.closest('.adm');
+  if(a==='ftab'){F.tab=b.dataset.v;return render()}
+  if(a==='rtab'){RB=b.dataset.v;return render()}
+  if(a==='atab'){A.tab=b.dataset.v;A.arm='';return render()}
+  if(a==='login'){doLogin();return}
+  if(a==='logout'){api('logout',{}).catch(()=>{}).finally(()=>{who='';CSRF='';render()});return}
+  if(!canAdmin())return;
+  if(a==='saveRes'){const m=S.matches.find(m=>m.id===id);setRes(m,row.querySelector('.sc').value,row);const st=row.querySelector('.st').value;if(st&&m.status!=='finalizada')m.status=st;m.d=row.querySelector('.dt').value||m.d;save('Resultado salvo. Classificação atualizada.')}
+  else if(a==='delMatch'){if(A.arm===id){S.matches=S.matches.filter(m=>m.id!==id);A.arm='';save('Partida excluída.')}else{A.arm=id;render()}}
+  else if(a==='addMatch'){const h=$('#nh').value,w=$('#na').value;if(h===w)return toast('Escolha clubes diferentes.');S.seq=(S.seq||400)+1;A.round=+$('#nr').value||1;S.matches.push({id:'m'+S.seq,round:A.round,home:h,away:w,d:$('#nd').value,status:'agendada',hs:0,as:0,pts:[]});S.matches.sort((x,y)=>x.round-y.round);A.tab='res';save('Partida registrada.')}
+  else if(a==='saveClub'){readClub(row,byId(id));save('Time atualizado.')}
+  else if(a==='rmLogo'){const c=byId(id);readClub(row,c);c.logo='';save('Logo removida.')}
+  else if(a==='delClub'){if(A.arm===id){S.clubs=S.clubs.filter(c=>c.id!==id);S.matches=S.matches.filter(m=>m.home!==id&&m.away!==id);A.arm='';save('Time excluído junto com suas partidas.')}else{A.arm=id;render()}}
+  else if(a==='addClub'){const n=$('#newc').value.trim();if(!n)return toast('Digite o nome.');S.clubs.push({id:'c'+Date.now(),name:n,sym:n[0].toUpperCase(),hue:48,fo:'A definir',roster:[]});save('Time cadastrado.')}
+  else if(a==='sim'){const r=sim();save('Rodada '+r+' simulada.')}
+  else if(a==='resetRes'){if(A.arm==='rr'){S.matches.forEach(m=>{m.status='agendada';m.hs=m.as=0;m.pts=[]});A.arm='';save('Resultados zerados.')}else{A.arm='rr';render()}}
+  else if(a==='resetAll'){if(A.arm==='ra'){S=init();A.arm='';save('Dados originais restaurados.')}else{A.arm='ra';render()}}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='fr'){F.round=e.target.value;render()}
+  if(e.target.id==='ar'){A.round=+e.target.value;render()}
+  if(e.target.classList.contains('cl')&&e.target.files[0]&&canAdmin()){const row=e.target.closest('.adm'),c=byId(row.dataset.id);readClub(row,c);const img=new Image();
+    img.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=96;const x=cv.getContext('2d'),k=Math.min(96/img.width,96/img.height);x.drawImage(img,(96-img.width*k)/2,(96-img.height*k)/2,img.width*k,img.height*k);c.logo=cv.toDataURL('image/webp',.8);save('Logo atualizada.')};
+    img.onerror=()=>toast('Não foi possível ler essa imagem.');img.src=URL.createObjectURL(e.target.files[0])}
+});
+let last='';
+function render(){
+  if(!S)return;
+  const h=location.hash.slice(1)||'inicio';
+  let v;
+  if(h.startsWith('clube-'))v=vClub(h.slice(6));
+  else v=({inicio:vHome,classificacao:vTable,partidas:vMatches,clubes:vClubs,estatisticas:vStats,regulamento:vRules,inscricao:vJoin,admin:vAdmin}[h]||vHome)();
+  const keep=['lu','lp'].includes(document.activeElement&&document.activeElement.id);
+  if(keep)return;
+  $('#app').innerHTML=v;
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href').slice(1)===(h.startsWith('clube-')?'clubes':h)));
+  $('#nav a[href="#admin"]').textContent=canAdmin()?'Painel':'Entrar';
+  if(last!==h){window.scrollTo(0,0);last=h}
+}
+addEventListener('hashchange',render);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='lp'||e.target.id==='lu'))doLogin()});
+S=init();render();
+(async()=>{
+  try{
+    const [st,m]=await Promise.all([api('state'),api('me')]);
+    if(st.clubs.length){S.clubs=st.clubs;S.matches=st.matches;S.seq=Math.max(400,...S.matches.map(x=>parseInt(String(x.id).replace(/\D/g,''))||0))+1}
+    who=m.user||'';CSRF=m.csrf||'';
+  }catch(e){toast('Sem conexão com o servidor.')}
+  render();
+})();
+</script>
+</body>
+</html>
