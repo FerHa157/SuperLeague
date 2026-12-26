@@ -89,7 +89,9 @@ async function gametime(i) {
   const match = await pickMatch(me.club_id, opp.id, i.options.getInteger('rodada'));
   if (!match) return i.editReply(ui.fail('Não encontrei partida pendente entre esses dois times.'));
   const { home, away } = await scheduleMatch(i.client, { match, ms, byId: i.user.id });
-  return i.editReply(ui.good(`Partida marcada: **${home.name}** 🆚 **${away.name}** (rodada ${match.round}) para **${WHEN_LABEL[quando]}**, ${ts(ms, 'f')}.`));
+  const nMine = (await db.members(me.club_id)).length;
+  const warn = nMine < cfg.minPlayers ? `\n⚠️ Seu time tem **${nMine}** jogador(es). O mínimo para jogar é **${cfg.minPlayers}**.` : '';
+  return i.editReply(ui.good(`Partida marcada: **${home.name}** 🆚 **${away.name}** (rodada ${match.round}) para **${WHEN_LABEL[quando]}**, ${ts(ms, 'f')}.${warn}`));
 }
 
 async function gametimeDelete(i, matchId) {
@@ -189,6 +191,19 @@ async function submitResults(i) {
 }
 
 // ------------------------------------------------------------ FFL
+/** Quantas pessoas estão em cada call da partida agora (ajuda a staff a decidir o FFL). */
+async function callCounts(i, matchId) {
+  const out = [];
+  try {
+    const guild = await i.client.guilds.fetch(cfg.guildId);
+    for (const r of await db.vcsByMatch(matchId)) {
+      const ch = await guild.channels.fetch(r.channel_id).catch(() => null);
+      out.push({ club_id: r.club_id, n: ch ? ch.members.size : null });
+    }
+  } catch { /* sem dados */ }
+  return out;
+}
+
 async function ffl(i) {
   await i.deferReply({ flags: EPH });
   const me = await db.memberByUser(i.user.id);
@@ -199,7 +214,10 @@ async function ffl(i) {
   if (!match || match.status === 'finalizada') return i.editReply(ui.fail('Não encontrei partida pendente entre esses dois times.'));
   const gt = await db.gametime(match.id);
   if (!gt) return i.editReply(ui.fail('A partida não tem horário marcado. Marque com `/gametime` antes.'));
-  if (Date.parse(gt.at) > Date.now()) return i.editReply(ui.fail(`O FFL só pode ser pedido depois do horário marcado (${ts(Date.parse(gt.at), 'R')}).`));
+  const liberado = Date.parse(gt.at) + cfg.fflToleranceMs;
+  if (liberado > Date.now()) return i.editReply(ui.fail(`O FFL só pode ser pedido depois da tolerância de **10 minutos** para entrarem nas calls. Liberado ${ts(liberado, 'R')}.`));
+  const tk = await db.openTicketByUser(i.user.id);
+  if (!tk) return i.editReply(ui.fail('Para pedir FFL, abra antes um `/ticket` (assunto **Solicitar FFL**) e envie as **provas** (prints ou vídeo) de que o adversário não tem 6 pessoas na call. Depois use `/ffl` de novo.'));
   if (await db.pendingForfeit(match.id)) return i.editReply(ui.fail('Já existe um pedido de FFL pendente para essa partida.'));
 
   const id = await db.createForfeit({ match_id: match.id, claimant_club: me.club_id, faulting_club: opp.id, requested_by: i.user.id });
@@ -210,6 +228,8 @@ async function ffl(i) {
       { name: 'Rodada', value: `${match.round}`, inline: true },
       { name: 'Horário marcado', value: ts(Date.parse(gt.at), 'f'), inline: true },
       { name: 'Pedido por', value: `<@${i.user.id}>`, inline: true },
+      { name: '🎫 Ticket com as provas', value: `<#${tk.channel_id}>`, inline: true },
+      { name: '🔊 Pessoas nas calls (mínimo 6)', value: (await callCounts(i, match.id)).map((c) => `${c.club_id === me.club_id ? mine.name : opp.name}: **${c.n === null ? '?' : c.n}**`).join('\n') || 'Sem dados (as calls não existem mais).', inline: true },
       { name: 'Se confirmado', value: `${mine.name} vence por **2×0** (3 pts) e ${opp.name} perde por 0×2.` },
     );
   const row = new ActionRowBuilder().addComponents(

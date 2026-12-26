@@ -69,13 +69,12 @@ const setVice = staffOnly(async (i) => {
   if (cur && cur.club_id !== club.id) return i.editReply(ui.fail(`<@${target.id}> já está em outro time.`));
   if (cur && cur.role === 'fo') return i.editReply(ui.fail('Essa pessoa é o FO do time.'));
   const ms = await db.members(club.id);
-  const old = ms.find((m) => m.role === 'vice' && m.discord_id !== target.id);
+  const others = ms.filter((m) => m.role === 'vice' && m.discord_id !== target.id);
+  if (others.length >= cfg.maxVice) return i.editReply(ui.fail(`O **${club.name}** já tem ${cfg.maxVice} Vices. Peça ao FO para usar \`/demote\` em um deles.`));
   if (!cur && ms.length >= cfg.maxRoster) return i.editReply(ui.fail(`O elenco está cheio (${ms.length}/${cfg.maxRoster}).`));
-  if (old) await db.setMemberRole(old.discord_id, 'player');
   let status;
   if (cur) { await db.setMemberRole(target.id, 'vice'); await teams.syncClub(club.id); status = await teams.refreshRoles(guild, target.id); }
   else { status = (await teams.addMember(guild, club.id, target.id, ui.dispName(i.options.getMember('usuario') || target), 'vice', i.user.id, 'signed')).roleStatus; }
-  if (old) await teams.refreshRoles(guild, old.discord_id);
   await teams.welcome(i.client, club, target.id, 'vice');
   return i.editReply(ui.good(`<@${target.id}> é o **Vice** do **${club.name}** e recebeu os cargos do time e de Vice.${status === 'ok' ? '' : '\n⚠️ Não consegui dar todos os cargos: confira se o cargo do bot está acima dos outros.'}`));
 });

@@ -1,6 +1,8 @@
 const BRT_MS = 3 * 3600e3; // Brasília = GMT-3 (sem horário de verão)
 const pad = (n) => String(n).padStart(2, '0');
 const nowBRT = () => new Date(Date.now() - BRT_MS);
+/** Dia da semana em Brasília: 0 = domingo ... 6 = sábado. */
+const brtWeekday = () => nowBRT().getUTCDay();
 
 /** Momento (ms UTC) de HH:MM no horário de Brasília, daqui a `offsetDays` dias. */
 function atBRT(offsetDays, h, m) {
@@ -93,6 +95,6 @@ function readSet(s) {
 }
 
 module.exports = {
-  BRT_MS, nowBRT, atBRT, toLocalISO, weekStartBRT, parseHorario, WHEN, WHEN_LABEL, ts, hueColor,
+  BRT_MS, nowBRT, brtWeekday, atBRT, toLocalISO, weekStartBRT, parseHorario, WHEN, WHEN_LABEL, ts, hueColor,
   parseSet, validateSets, tablePoints, bar, trunc, slug, sleep, readSet,
 };

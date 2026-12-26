@@ -7,8 +7,9 @@ const { EPH } = ui;
 const { slug, sleep } = require('../util');
 
 const KINDS = {
-  inscricao: { label: 'Inscrição de time', emoji: '📝', text: 'Envie **aqui**:\n• Nome do time\n• Logo (imagem)\n• Franchise Owner (FO)\n• Jogadores (até 6, marque com @)' },
+  inscricao: { label: 'Inscrição de time', emoji: '📝', text: 'Envie **aqui**:\n• Nome do time\n• Logo (imagem)\n• Franchise Owner (FO)\n• Jogadores (mínimo 6, máximo 15, marque com @)' },
   logo: { label: 'Logo / dados do time', emoji: '🎨', text: 'Envie a **nova logo** (imagem) e diga o nome do seu time. A staff faz a troca no painel do site.' },
+  ffl: { label: 'Solicitar FFL (provas)', emoji: '⚠️', text: 'Envie as **provas** (prints ou vídeo) de que o time adversário **não tem 6 pessoas na call** depois da tolerância de **10 minutos**. Informe o time e a rodada. Com o ticket aberto, o FO usa `/ffl` e a staff decide.' },
   suporte: { label: 'Suporte / denúncia', emoji: '🛠️', text: 'Explique o que aconteceu com o máximo de detalhes. Se for denúncia, envie prints ou vídeo.' },
   outros: { label: 'Outros assuntos', emoji: '❓', text: 'Conte o que você precisa e a staff responde por aqui.' },
 };

@@ -93,6 +93,22 @@ async function lb(i) {
   return i.editReply(ui.good(`Partida **LB** marcada: **${home.name}** 🆚 **${away.name}** para **${WHEN_LABEL[quando]}**, ${ts(ms, 'f')}. Ela não vale para a classificação da liga.`));
 }
 
+async function staffLb(i) {
+  await i.deferReply({ flags: EPH });
+  if (!ui.isStaff(i)) return i.editReply(ui.fail('Este comando é só para a **League Staff**.'));
+  const a = await db.resolveClub(i.options.getString('time1')), b = await db.resolveClub(i.options.getString('time2'));
+  if (!a || !b) return i.editReply(ui.fail('Não encontrei um dos times.'));
+  if (a.id === b.id) return i.editReply(ui.fail('Escolha dois times diferentes.'));
+  const hr = parseHorario(i.options.getString('horario'));
+  if (!hr) return i.editReply(ui.fail('Horário inválido. Use o formato `21:30` (horário de Brasília).'));
+  const quando = i.options.getString('quando');
+  const ms = atBRT(WHEN[quando], hr.h, hr.m);
+  if (ms < Date.now() + 60e3) return i.editReply(ui.fail('Esse horário já passou.'));
+  const m = (await db.pendingLbBetween(a.id, b.id)) || (await db.createLbMatch(a.id, b.id, i.user.id));
+  await scheduleLb(i.client, { m, ms, byId: i.user.id });
+  return i.editReply(ui.good(`Partida **LB** **${a.name}** 🆚 **${b.name}** marcada para **${WHEN_LABEL[quando]}**, ${ts(ms, 'f')}.`));
+}
+
 async function lbgtDelete(i, id) {
   const m = await db.lbMatch(Number(id));
   if (!m) return i.reply({ ...ui.fail('Partida LB não encontrada.'), flags: EPH });
@@ -210,4 +226,4 @@ async function lbclear(i) {
   return i.editReply(ui.good(`Resultado LB **${a.name} × ${b.name}** (${m.hs}×${m.aw}) apagado. O ranking foi recalculado.`));
 }
 
-module.exports = { lb, lbresults, lbtop, lbclear, lbgtDelete, lbStandings };
+module.exports = { lb, lbresults, lbtop, lbclear, lbgtDelete, lbStandings, staffLb };

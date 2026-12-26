@@ -27,7 +27,8 @@ module.exports = {
   lb: {
     gametimes: env('CH_LB_GAMETIMES') || env('CH_GAMETIMES'),
     results: env('CH_LB_RESULTS') || env('CH_RESULTS'),
-    announcements: env('CH_LB_ANNOUNCEMENTS') || env('CH_ANNOUNCEMENTS'),
+    // o aviso "LB starting soon" NUNCA vai para o Game-Announcements da liga
+    announcements: env('CH_LB_ANNOUNCEMENTS') || env('CH_LB_GAMETIMES') || env('CH_GAMETIMES'),
   },
   lbCategory: env('LB_CATEGORY_ID'),
   vcCategory: env('VC_CATEGORY_ID'),
@@ -35,7 +36,11 @@ module.exports = {
   supabaseUrl: env('SUPABASE_URL'),
   supabaseKey: env('SUPABASE_SERVICE_KEY'),
   seasonStartMs: Number.isNaN(seasonStartMs) ? Date.parse('2026-12-20T00:00:00-03:00') : seasonStartMs,
-  maxRoster: 6,
+  maxRoster: 15,
+  minPlayers: 6,
+  maxVice: 2,
+  fflToleranceMs: 10 * 60e3,
+  releaseDays: [0, 6], // /release só no domingo (0) e sábado (6), horário de Brasília
   demandsPerSeason: 2,
   demandIntervalDays: 15,
   disbandSuspensionDays: 30,

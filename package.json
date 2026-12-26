@@ -1,6 +1,6 @@
 {
   "name": "sll-discord-bot",
-  "version": "2.2.0",
+  "version": "2.4.0",
   "description": "Bot do Discord da SLL (SuperLeagueLegends)",
   "main": "src/index.js",
   "scripts": {

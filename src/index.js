@@ -9,6 +9,7 @@ const staff = require('./commands/staff');
 const tickets = require('./commands/tickets');
 const painel = require('./commands/painel');
 const lb = require('./commands/lb');
+const extra = require('./commands/extra');
 const scheduler = require('./scheduler');
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates] });
@@ -34,6 +35,15 @@ const slash = {
   lbresults: lb.lbresults,
   lbtop: lb.lbtop,
   staff_lbclear: lb.lbclear,
+  staff_lb: lb.staffLb,
+  rodada: extra.rodada,
+  calendario: extra.calendario,
+  h2h: extra.h2h,
+  mvps: extra.mvps,
+  estatisticas: extra.estatisticas,
+  proximo: extra.proximo,
+  lbstats: extra.lbstats,
+  lbjogos: extra.lbjogos,
   promote: fo.promote,
   demote: fo.demote,
   disband: fo.disband,
@@ -67,6 +77,7 @@ async function onButton(i) {
   if (kind === 'gt' && a === 'del') return match.gametimeDelete(i, b);
   if (kind === 'ffl') return match.fflButton(i, a, b);
   if (kind === 'lbgt' && a === 'del') return lb.lbgtDelete(i, b);
+  if (kind === 'rd') return extra.rodadaButton(i, a);
   if (kind === 'disband') return fo.disbandButton(i, a, b);
   if (kind === 'tk' && a === 'open') return tickets.openMenu(i);
   if (kind === 'tk' && a === 'close') return tickets.closeTicket(i, true);

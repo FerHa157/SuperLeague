@@ -196,6 +196,18 @@ const deleteLbMatch = async (id) => un(await sb.from('lb_matches').delete().eq('
 const finishedLb = async () => un(await sb.from('lb_matches').select('*').eq('status', 'finalizada'));
 const allClubRoles = async () => un(await sb.from('club_roles').select('club_id,role_id'));
 
+// ---------- consultas extras ----------
+const allMatches = async () => un(await sb.from('matches').select('*').order('round'));
+const matchesOfRound = async (n) => un(await sb.from('matches').select('*').eq('round', n).order('id'));
+async function currentRound() {
+  const r = un(await sb.from('matches').select('round').neq('status', 'finalizada').order('round').limit(1));
+  return r[0] ? r[0].round : 38;
+}
+const gametimesOf = async (ids) => (ids.length ? un(await sb.from('gametimes').select('*').in('match_id', ids)) : []);
+const allMvps = async () => un(await sb.from('match_mvps').select('overall,offensive,defensive'));
+const pendingLb = async () => un(await sb.from('lb_matches').select('*').eq('status', 'agendada').order('id'));
+const recentLb = async (limit = 50) => un(await sb.from('lb_matches').select('*').eq('status', 'finalizada').order('id', { ascending: false }).limit(limit));
+
 // ---------- suspensões ----------
 async function activeSuspension(uid) {
   const r = un(
@@ -227,6 +239,7 @@ module.exports = {
   createForfeit, forfeit, pendingForfeit, setForfeitStatus, confirmedForfeitsSince,
   upsertMvps, deleteMvps, logTransfer,
   getSetting, setSetting, recentTransfers, transfersOfUser, mvpCounts, allMembers, allClubsFull,
+  allMatches, matchesOfRound, currentRound, gametimesOf, allMvps, pendingLb, recentLb,
   lbMatch, createLbMatch, pendingLbBetween, lastFinishedLbBetween, finishLbMatch, deleteLbMatch, finishedLb, allClubRoles,
   activeSuspension, addSuspension, liftSuspensions,
   createTicket, openTicketByUser, ticketByChannel, closeTicket,

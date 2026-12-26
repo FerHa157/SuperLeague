@@ -4,7 +4,7 @@ const cfg = require('../config');
 const ui = require('../ui');
 const teams = require('../teams');
 const { EPH } = ui;
-const { bar, ts } = require('../util');
+const { bar, ts, brtWeekday } = require('../util');
 
 const DAY = 24 * 3600e3;
 
@@ -99,6 +99,7 @@ async function offerButton(i, id, answer) {
 async function release(i) {
   await i.deferReply({ flags: EPH });
   const me = await requireFO(i); if (!me) return;
+  if (!cfg.releaseDays.includes(brtWeekday())) return i.editReply(ui.fail('O `/release` só funciona aos **sábados e domingos** (horário de Brasília). Durante a semana, quem quiser sair do time precisa usar `/demand`.'));
   const target = i.options.getUser('jogador');
   const motivo = i.options.getString('motivo');
   const tm = await db.memberByUser(target.id);
@@ -161,15 +162,12 @@ async function promote(i) {
   if (!tm || tm.club_id !== me.club_id) return i.editReply(ui.fail('Essa pessoa não está no seu time.'));
   if (tm.role === 'fo') return i.editReply(ui.fail('Essa pessoa é o FO.'));
   if (tm.role === 'vice') return i.editReply(ui.fail('Essa pessoa já é o Vice.'));
-  const ms = await db.members(me.club_id);
-  const old = ms.find((m) => m.role === 'vice');
-  if (old) await db.setMemberRole(old.discord_id, 'player');
+  const vices = (await db.members(me.club_id)).filter((m) => m.role === 'vice');
+  if (vices.length >= cfg.maxVice) return i.editReply(ui.fail(`Seu time já tem **${cfg.maxVice} Vices**. Use \`/demote\` em um deles antes.`));
   await db.setMemberRole(target.id, 'vice');
   await teams.syncClub(me.club_id);
-  const guild = await i.client.guilds.fetch(cfg.guildId);
-  if (old) await teams.refreshRoles(guild, old.discord_id);
-  await teams.refreshRoles(guild, target.id);
-  return i.editReply(ui.good(`<@${target.id}> agora é o **Vice** do time e recebeu o cargo de Vice.${old ? ` <@${old.discord_id}> voltou a ser jogador.` : ''}`));
+  await teams.refreshRoles(await i.client.guilds.fetch(cfg.guildId), target.id);
+  return i.editReply(ui.good(`<@${target.id}> agora é **Vice** do time (${vices.length + 1}/${cfg.maxVice}) e recebeu o cargo de Vice.`));
 }
 
 async function demote(i) {

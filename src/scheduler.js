@@ -69,7 +69,7 @@ async function announceStart(client, gt, match) {
       { name: '⏰ Começa', value: `${ts(at, 'R')} • ${ts(at, 'f')}`, inline: true },
       { name: match.lb ? '🏐 Tipo' : '🏟️ Rodada', value: match.lb ? 'LB (não vale para a liga)' : `${match.round}`, inline: true },
       { name: '🎧 Match VCs', value: links.join('\n') },
-      { name: 'Como funciona', value: 'Todos podem entrar e ouvir. Só quem tem o cargo do time fala. O FO libera ou silencia alguém com `/unmute vc` e `/mute vc`.' },
+      { name: 'Como funciona', value: 'Todos podem entrar e ouvir. Só quem tem o cargo do time fala. O FO libera ou silencia alguém com `/unmute vc` e `/mute vc`.' + (match.lb ? '' : '\nCada time precisa de **no mínimo 6 pessoas na call**. A tolerância é de **10 minutos** para entrar nas calls.') },
     );
   if (lh.url) e.setAuthor({ name: home.name, iconURL: lh.url });
   if (la.url) e.setThumbnail(la.url);

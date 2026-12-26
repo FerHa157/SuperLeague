@@ -43,6 +43,7 @@ async function roster(i) {
   );
   if (st) e.addFields({ name: '📊 Campanha', value: `**${pos}º** • ${st.pts} pts\n${st.j} J • ${st.v} V • ${st.d} D • SD ${st.sd > 0 ? '+' : ''}${st.sd}`, inline: true });
   e.addFields({ name: '📅 Próximo jogo', value: nextTxt, inline: true });
+  if (ms.length < cfg.minPlayers) e.addFields({ name: '⚠️ Elenco incompleto', value: `Faltam **${cfg.minPlayers - ms.length}** jogador(es) para o mínimo de ${cfg.minPlayers}.` });
   return i.editReply({ embeds: [e], files: ui.files(lg) });
 }
 

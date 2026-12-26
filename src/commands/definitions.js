@@ -33,7 +33,7 @@ defs.push(base('fechar', 'Fechar o ticket atual'));
 
 // ---------------- FO ----------------
 defs.push(user(base('offer', 'FO: convidar um jogador para o seu time'), 'jogador', 'Jogador a convidar'));
-defs.push(str(user(base('release', 'FO: tirar um jogador do seu time'), 'jogador', 'Jogador a liberar'), 'motivo', 'Motivo (opcional)', false));
+defs.push(str(user(base('release', 'FO: tirar um jogador do time (só sábado e domingo)'), 'jogador', 'Jogador a liberar'), 'motivo', 'Motivo (opcional)', false));
 defs.push(rodada(quando(str(team(base('gametime', 'FO: marcar a partida contra outro time'), 'time', 'Time adversário'), 'horario', 'Horário de Brasília, ex: 21:30'))));
 {
   let c = team(base('submit_results', 'FO: enviar o resultado (seu placar primeiro)'), 'time', 'Time adversário');
@@ -45,8 +45,8 @@ defs.push(rodada(quando(str(team(base('gametime', 'FO: marcar a partida contra o
   c = user(c, 'mvpd', 'MVP defensivo', false);
   defs.push(rodada(c));
 }
-defs.push(rodada(team(base('ffl', 'FO: pedir vitória por falta do adversário (FFL)'), 'time', 'Time que faltou')));
-defs.push(user(base('promote', 'FO: definir o Vice do seu time'), 'jogador', 'Jogador do seu time'));
+defs.push(rodada(team(base('ffl', 'FO: pedir FFL (precisa de ticket com provas e 10 min de tolerância)'), 'time', 'Time que faltou')));
+defs.push(user(base('promote', 'FO: definir um Vice do seu time (até 2)'), 'jogador', 'Jogador do seu time'));
 defs.push(user(base('demote', 'FO: tirar o cargo de Vice'), 'jogador', 'Vice atual'));
 defs.push(base('mute', 'Controlar a voz na call da sua partida')
   .addSubcommand((s) => s.setName('vc').setDescription('Tirar a permissão de falar de alguém na sua call')
@@ -102,5 +102,17 @@ defs.push(quando(str(team(base('lb', 'FO: marcar uma partida LB (ranking, não v
 }
 defs.push(base('lbtop', 'Ranking LB dos times'));
 defs.push(team(team(base('staff_lbclear', 'Staff: apagar o último resultado LB entre dois times'), 'time1', 'Time 1'), 'time2', 'Time 2'));
+
+// ---------------- Consultas extras ----------------
+defs.push(base('rodada', 'Todos os jogos de uma rodada, com placares e horários')
+  .addIntegerOption((x) => x.setName('numero').setDescription('Número da rodada (vazio = rodada atual)').setMinValue(1).setMaxValue(38)));
+defs.push(team(base('calendario', 'Calendário completo de um time: próximos jogos e resultados'), 'time', 'Time (vazio = o seu)', false));
+defs.push(team(team(base('h2h', 'Confrontos diretos entre dois times (liga e LB)'), 'time1', 'Time 1'), 'time2', 'Time 2'));
+defs.push(base('mvps', 'Ranking de MVPs: geral, ofensivo e defensivo (liga + LB)'));
+defs.push(base('estatisticas', 'Estatísticas gerais da liga: líderes, sequências e recordes'));
+defs.push(team(base('proximo', 'Seu próximo jogo, com tudo sobre o adversário'), 'time', 'Time (vazio = o seu)', false));
+defs.push(team(base('lbstats', 'Estatísticas LB de um time'), 'time', 'Time (vazio = o seu)', false));
+defs.push(team(base('lbjogos', 'Próximas partidas LB e últimos resultados LB'), 'time', 'Filtrar por time', false));
+defs.push(quando(str(team(team(base('staff_lb', 'Staff: marcar uma partida LB entre dois times'), 'time1', 'Time 1'), 'time2', 'Time 2'), 'horario', 'Horário de Brasília, ex: 21:30')));
 
 module.exports = defs.map((d) => d.toJSON());

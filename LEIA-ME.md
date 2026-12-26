@@ -1,4 +1,4 @@
-# Bot do Discord da SLL (versão 2.2)
+# Bot do Discord da SLL (versão 2.4)
 
 ## Como atualizar (você já tem o bot rodando)
 1. Feche o bot atual (na janela preta, `Ctrl+C`).
@@ -44,3 +44,19 @@ Horário de Brasília (GMT-3). Se os dois times já jogaram a ida, o bot marca a
   - `/staff_lbclear time1 time2` (staff): apaga o último resultado LB entre dois times.
 - Variáveis novas (todas opcionais; se vazias, o bot usa os canais da liga): `CH_LB_GAMETIMES`, `CH_LB_RESULTS`, `CH_LB_ANNOUNCEMENTS`, `LB_CATEGORY_ID`.
 - Depois de atualizar os arquivos, rode `npm run deploy` para registrar os 4 comandos novos.
+
+## Novidades da 2.3
+- **LB sem poluir o Game-Announcements:** o aviso "LB MATCH STARTING SOON" não vai mais para o canal da liga. Ele vai para `CH_LB_ANNOUNCEMENTS`; se essa variável estiver vazia, vai para `CH_LB_GAMETIMES`; e se também estiver vazia, para o canal de gametimes da liga. Para ter um canal só de avisos LB, crie `CH_LB_ANNOUNCEMENTS` com o ID dele.
+- **Comandos novos (todos):** `/rodada [numero]` (jogos da rodada com botões ◀ ▶), `/proximo [time]`, `/calendario [time]`, `/h2h time1 time2`, `/mvps`, `/estatisticas`, `/lbstats [time]`, `/lbjogos [time]`.
+- **Staff:** `/staff_lb time1 time2 horario quando` marca um LB entre dois times.
+- Depois de atualizar os arquivos, rode `npm run deploy` para registrar os 9 comandos novos.
+
+## Novidades da 2.4 (formato 6v6)
+- Elenco de **6 a 15** integrantes (config: `maxRoster`, `minPlayers`). O bot **não recusa** `/gametime` com menos de 6; só avisa o FO.
+- **Até 2 Vices** por time (`/promote`, `/staff_setvice`). Para trocar, use `/demote` antes.
+- `/offer` pode ser usado a qualquer momento, inclusive durante uma partida, sem limite.
+- `/release` só funciona aos **sábados e domingos** (horário de Brasília). Na semana, o jogador usa `/demand` (2 por temporada, intervalo de 15 dias). A staff (`/staff_unsign`) e o `/disband` não têm essa trava.
+- **FFL:** o `/ffl` só libera **10 minutos depois** do horário marcado e **exige um ticket aberto** (novo assunto "Solicitar FFL (provas)"). O pedido vai para a staff com o link do ticket e a contagem de pessoas em cada call (mínimo 6). Vitória por FFL = 2×0.
+- O aviso "starting soon" das partidas da liga lembra o mínimo de 6 pessoas na call.
+- `/roster` avisa quando o time está abaixo do mínimo.
+- Depois de atualizar os arquivos, rode `npm run deploy` (descrições de comandos mudaram).
