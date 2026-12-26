@@ -86,7 +86,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}
 <header><div class="bar"><a class="logo" href="#inicio"><i></i>SLL<small>SuperLeagueLegends</small></a>
 <nav id="nav"><a href="#inicio">Início</a><a href="#classificacao">Classificação</a><a href="#partidas">Partidas</a><a href="#clubes">Clubes</a><a href="#estatisticas">Estatísticas</a><a href="#regulamento">Regulamento</a><a href="#inscricao">Inscrição</a><a href="#admin">Admin</a></nav></div></header>
 <main id="app"></main>
-<footer>SLL SuperLeagueLegends. Liga de Volleyball Legends no formato 3v3.<br><a href="#classificacao">Classificação</a> | <a href="#partidas">Partidas</a> | <a href="#inscricao">Inscrição</a> | <a href="#regulamento">Regulamento</a></footer>
+<footer>SLL SuperLeagueLegends. Liga de Volleyball Legends no formato 6v6.<br><a href="#classificacao">Classificação</a> | <a href="#partidas">Partidas</a> | <a href="#inscricao">Inscrição</a> | <a href="#regulamento">Regulamento</a></footer>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -225,7 +225,7 @@ function vRules(){
   const cm=x=>`<code style="color:var(--lil)">${x}</code>`;
   const tabs=[['geral','Visão geral'],['off','Regras off game'],['in','Regras in game'],['fo','Guia do FO']];
   const B={};
-  B.geral=`<div class="panel"><h3>Formato</h3><p>A SLL reúnei <b>20 times</b> em pontos corridos, com <b>38 rodadas</b> e <b>380 partidas</b>. Cada time enfrenta os outros 19 clubes duas vezes, uma em cada turno. As partidas são disputadas no formato <b>3v3</b>, em melhor de 3 sets (MD3).</p>
+  B.geral=`<div class="panel"><h3>Formato</h3><p>A SLL reúne <b>20 times</b> em pontos corridos, com <b>38 rodadas</b> e <b>380 partidas</b>. Cada time enfrenta os outros 19 clubes duas vezes, uma em cada turno. As partidas são disputadas no formato <b>6v6</b>, em melhor de 3 sets (MD3).</p>
   <h3>Pontuação</h3>${tb(['Resultado','Pontos'],[['Vitória por 2×0','3'],['Vitória por 2×1','2'],['Derrota por 1×2','1'],['Derrota por 0×2','0']])}
   <h3>Critérios de desempate</h3><ol><li>Maior número de vitórias</li><li>Melhor saldo de sets</li><li>Maior número de sets vencidos</li><li>Confronto direto</li><li>Melhor saldo de pontos nos sets</li></ol>
   <h3>Zonas da tabela</h3>${tb(['Posição','Situação'],[['1º ao 8º','Vaga em outra competição'],['9º ao 16º','Permanência na SLL'],['17º ao 20º','Rebaixamento para a Série B']])}
@@ -244,7 +244,7 @@ function vRules(){
   B.fo=`<div class="panel"><p class="note" style="margin-top:0">O FO cuida do time do começo ao fim da temporada: inscrição, elenco, horários e resultados.</p>
   <h3>Passo a passo</h3><ol><li>Abra um ticket de inscrição com nome do time, logo, FO e jogadores, e aguarde a confirmação da vaga.</li><li>Monte o elenco de até 6 integrantes com ${cm('/offer')} e confira com ${cm('/roster')}.</li><li>Veja o calendário da rodada no site e marque o horário do jogo com ${cm('/gametime')}, no horário de Brasília (GMT−3).</li><li>Jogue a série em melhor de 3 sets seguindo as regras in game.</li><li>Registre o placar com ${cm('/submit_results')}, informando primeiro o resultado do seu time em cada set.</li><li>Acompanhe a classificação e os resultados no site.</li></ol>
   <h3>Comandos</h3>${tb(['Comando','Para que serve'],[[cm('/offer'),'Convidar um jogador para o time'],[cm('/roster'),'Conferir o elenco'],[cm('/demand'),'Sair do time (2 usos gratuitos por temporada, intervalo de 15 dias)'],[cm('/check demands'),'Consultar sua disponibilidade de /demand'],[cm('/gametime'),'Marcar o horário da partida'],[cm('/submit_results'),'Registrar o placar da série'],[cm('/ffl'),'Solicitar forfeit a partir do horário marcado']])}
-  <h3>Checklist do FO</h3><ul style="list-style:none;padding-left:0"><li>☐ Ticket de inscrição confirmado</li><li>☐ Elenco com no máximo 6 integrantes</li><li>☐ Horário de cada partida marcado com /gametime</li><li>☐ Placar enviado após cada partida</li><li>☐ FFL da semana abaixo de 3</li></ul>
+  <h3>Checklist do FO</h3><ul style="list-style:none;padding-left:0"><li>☐ Ticket de inscrição confirmado</li><li>☐ Elenco com no máximo 15 integrantes</li><li>☐ Horário de cada partida marcado com /gametime</li><li>☐ Placar enviado após cada partida</li><li>☐ FFL da semana abaixo de 3</li></ul>
   <h3>Pontos de atenção</h3><ul><li>3 FFL no mesmo contador levam o caso para a staff avaliar o disband forçado.</li><li>O disband voluntário gera suspensão de 30 dias para o FO.</li><li>Wintrade é proibido. Infrações às regras in game fazem o time devolver pontos.</li></ul></div>`;
   return `<h2 style="margin-top:6px">Regulamento</h2><p class="note">Temporada 26/27. Regras oficiais da SLL.</p><div class="tabs">${tabs.map(t=>`<button data-act="rtab" data-v="${t[0]}" class="${RB===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${B[RB]}`;
 }
